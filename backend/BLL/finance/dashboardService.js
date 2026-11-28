@@ -4,4 +4,5 @@ async function getDashboard() {
     return { currency: "USD", ...(await dashboardTotals()) };
 }
 
-module.exports = { getDashboard };
+const {customers,machines}=require('../../DAL/finance/adminDirectory');
+module.exports = {getDashboard,customers,machines};

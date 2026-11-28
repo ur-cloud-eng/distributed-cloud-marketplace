@@ -1,0 +1,15 @@
+<p class="muted">Marketplace capacity is simulated. Reservations reflect active customer rentals.</p>
+<% if(key!=='hosts'){ const aggregate={};for(const k of ['cpu','ram_gb','disk_gb'])for(const prefix of ['used_','total_'])aggregate[prefix+k]=hosts.reduce((sum,h)=>sum+Number(h[prefix+k]),0); %>
+<div class="metrics"><% for(const [label,value] of [['Registered hosts',hosts.length],['Available',hosts.filter(h=>h.status==='available').length],['Maintenance',hosts.filter(h=>h.status==='maintenance').length],...(earnings?[['Net earnings',Number(earnings.net_earnings).toLocaleString('en-US',{style:'currency',currency:'USD'})]]:[])]){ %><div class="panel"><span><%= label %></span><strong><%= value %></strong></div>
+    <% } %></div>
+<section class="panel">
+    <h2>Fleet capacity</h2>
+    <div class="capacity-grid"><%- include('utilization',{host:aggregate}) %></div>
+</section><% } %>
+<section>
+    <h2>Registered hosts</h2><% if(!hosts.length){ %><p class="empty-state panel">Register your first host to offer capacity.</p>
+    <% } %><div class="host-grid"><% for(const host of hosts){ %><article class="panel"><span class="status"><%= host.status %></span>
+            <h3><a href="<%= base %>/hosts/<%= host.host_id %>"><%= host.name %></a></h3>
+            <p class="muted"><%= host.region %> · <%= host.hosting_class %></p><%- include('utilization',{host}) %>
+        </article><% } %></div>
+</section>

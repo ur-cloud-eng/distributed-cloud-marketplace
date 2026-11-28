@@ -1,5 +1,4 @@
 const db = require("../dbconn");
-const transaction = require("../transaction");
 
 async function findRecentToken(connection, parameters) {
     return connection.execute(
@@ -85,7 +84,6 @@ async function findUnverifiedByEmail(connection = db, parameters) {
 }
 
 module.exports = {
-    ...transaction,
     findRecentToken,
     invalidateUnusedTokens,
     insertToken,

@@ -1,3 +1,4 @@
+const {normalizeRegion} = require('../../utils/regions');
 const db = require("../../DAL/dbconn");
 const dal = require("../../DAL/instances/resourceGroup");
 const { fail, assertId } = require("./instanceUtils");
@@ -12,7 +13,7 @@ async function get(customerId, id) {
     return resource;
 }
 async function create(customerId, data) {
-    return dal.create(customerId, text(data.name, "name"), text(data.region, "region", 50));
+    return dal.create(customerId, text(data.name, "name"), normalizeRegion(data.region));
 }
 async function remove(customerId, id) {
     assertId(id, "resource group ID");

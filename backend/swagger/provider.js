@@ -1,3 +1,4 @@
+const { response } = require("./common");
 // Provider endpoints for Swagger UI.
 module.exports = {
     "/api/providers/me/earnings": {
@@ -7,15 +8,9 @@ module.exports = {
             description:
                 "Gross earnings, platform commission, net earnings, and individual earning records.",
             responses: {
-                200: {
-                    description: "Returns provider_id, gross_earnings, platform_commission, net_earnings, currency and lines"
-                },
-                401: {
-                    description: "Not logged in"
-                },
-                403: {
-                    description: "Your role may not use this endpoint"
-                }
+                200: response("Returns provider_id, gross_earnings, platform_commission, net_earnings, currency and lines"),
+                401: response("Not logged in"),
+                403: response("Your role may not use this endpoint")
             }
         }
     }

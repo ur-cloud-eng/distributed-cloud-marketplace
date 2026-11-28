@@ -1,3 +1,4 @@
+const { unitPrice, resourceQuantity, cloudClass } = require("./common");
 // Shared OpenAPI request/response schemas.
 module.exports = {
     PricingRule: {
@@ -8,44 +9,18 @@ module.exports = {
                 type: "string",
                 enum: ["CPU", "RAM", "Storage", "GPU"]
             },
-            cloud_class: {
-                type: "string",
-                enum: ["Economy", "Business", "Critical"]
-            },
-            unit_price: {
-                type: "number",
-                minimum: 0,
-                maximum: 99999999.99,
-                multipleOf: 0.01
-            }
+            cloud_class: cloudClass,
+            unit_price: unitPrice
         }
     },
     CalculatePrice: {
         type: "object",
         required: ["cloud_class", "cpu_cores", "ram_gb", "storage_gb"],
         properties: {
-            cloud_class: {
-                type: "string",
-                enum: ["Economy", "Business", "Critical"]
-            },
-            cpu_cores: {
-                type: "number",
-                minimum: 0,
-                multipleOf: 0.0001,
-                maximum: 9999999999.9999
-            },
-            ram_gb: {
-                type: "number",
-                minimum: 0,
-                multipleOf: 0.0001,
-                maximum: 9999999999.9999
-            },
-            storage_gb: {
-                type: "number",
-                minimum: 0,
-                multipleOf: 0.0001,
-                maximum: 9999999999.9999
-            },
+            cloud_class: cloudClass,
+            cpu_cores: resourceQuantity,
+            ram_gb: resourceQuantity,
+            storage_gb: resourceQuantity,
             gpu_units: {
                 type: "number",
                 minimum: 0,

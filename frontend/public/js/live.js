@@ -1,75 +1,219 @@
-async function api(path, method='GET', body) {
-    const options = {method,headers:{Accept:'application/json'},credentials:'same-origin',cache:'no-store'};
-    if (method !== 'GET') {
-        options.headers['Content-Type']='application/json';
-        options.body=JSON.stringify(body || {});
+async function api(path, method = "GET", body) {
+    const headers = { Accept: "application/json" };
+    const workspace = document.querySelector(".workspace");
+    const options = { method, headers, credentials: "same-origin", cache: "no-store" };
+    if (method !== "GET") {
+        headers["Content-Type"] = "application/json";
+        options.body = JSON.stringify(body || {});
     }
-    const response=await fetch(path,options);
-    const data=await response.json().catch(()=>({error:'Unexpected server response.'}));
-    if(!response.ok) throw new Error(data.error || data.message || 'Request failed.');
-    return data;
-}
-const label = value => value.replace(/_/g,' ').replace(/([a-z])([A-Z])/g,'$1 $2').replace(/^./,x=>x.toUpperCase());
-function el(tag,text) { const node=document.createElement(tag); if(text!==undefined) node.textContent=text; return node; }
-function format(value) { return value===null || value===undefined ? '—' : typeof value==='object' ? JSON.stringify(value) : String(value); }
-function render(target,data,fields=[]) {
-    target.replaceChildren();
-    if(Array.isArray(data)) {
-        if(!data.length) {target.textContent='No records found.'; return;}
-        if(data.some(row=>!row || typeof row!=='object')) {const list=el('ul');data.forEach(x=>list.append(el('li',format(x))));target.append(list);return;}
-        const keys=fields.length?fields:[...new Set(data.flatMap(row=>Object.keys(row)))];
-        const region=el('div');
-        region.className='table-scroll';
-        region.tabIndex=0;
-        region.setAttribute('role','region');
-        region.setAttribute('aria-label','Results table');
-        const table=el('table'), head=el('thead'), header=el('tr'), body=el('tbody');
-        keys.forEach(key=>header.append(el('th',label(key))));head.append(header);table.append(head,body);
-        for(const row of data) {const tr=el('tr');keys.forEach(key=>tr.append(el('td',key==='is_read' ? (row[key] ? 'Read' : 'Unread') : format(row[key]))));body.append(tr);}region.append(table);target.append(region);return;
+    const response = await fetch(path, options);
+    let result;
+    try {
+        result = await response.json();
+    } catch {
+        if (response.ok) throw new Error("The server returned an unexpected response.");
+        result = {};
     }
-    if(data && typeof data==='object') {
-        const dl=el('dl');
-        for(const [key,value] of Object.entries(data)) {
-            if(value!==null && typeof value==='object') {const section=el('div');section.append(el('h3',label(key)));const child=el('div');render(child,value);section.append(child);target.append(section);}
-            else if(key==='qrCode' && typeof value==='string' && /^data:image\/png;base64,[A-Za-z0-9+/=]+$/.test(value)) {const image=el('img');image.src=value;image.alt='Authenticator setup QR code';target.append(image);}
-            else {const item=el('div');item.append(el('dt',label(key)),el('dd',format(value)));dl.append(item);}
-        }
-        if(dl.children.length) target.prepend(dl);
-        if(!target.children.length)target.textContent='No information available.';
-    } else target.textContent=format(data);
-}
-function showError(target,error){target.classList.add('live-error');target.textContent=error.message;}
-async function refresh(){await Promise.all([...document.querySelectorAll('[data-source]')].map(async target=>{
-    target.classList.remove('live-error');target.textContent='Loading…';
-    try {const data=await api(target.dataset.source);render(target,target.dataset.key?data[target.dataset.key]:data,JSON.parse(target.dataset.fields));}catch(error){showError(target,error);}
-}));}
-function collect(form){
-    const data=JSON.parse(form.dataset.fixed);
-    for(const [key,value] of new FormData(form)) {
-        if(value==='')continue;
-        const field=form.elements.namedItem(key);
-        if(field.type==='number')data[key]=Number(value);
-        else data[key]=value;
+    if (!response.ok) {
+        if (workspace && response.status === 401) location.replace("/portal");
+        throw new Error(
+            messageText(result?.error) ||
+                messageText(result?.message) ||
+                (response.status === 429
+                    ? "Too many attempts. Try again later."
+                    : "The request could not be completed.")
+        );
     }
-    if('confirmPassword' in data){if(data.password!==data.confirmPassword)throw new Error('Passwords do not match.');delete data.confirmPassword;}
-    const path=form.dataset.path.replace(/:([A-Za-z]+)/g,(_,key)=>{const value=data[key];if(!Number.isSafeInteger(value)||value<1)throw new Error(label(key)+' must be a positive integer.');delete data[key];return encodeURIComponent(value);});
-    return {path,data};
+    if (result === null || typeof result !== "object")
+        throw new Error("The server returned an unexpected response.");
+    if (result.success === false) throw new Error(messageText(result.error) || messageText(result.message) || "The request could not be completed.");
+    return result;
 }
-for(const form of document.querySelectorAll('.live-form')){
-    form.addEventListener('submit',async event=>{
-        event.preventDefault();const output=form.querySelector('.form-result'),button=form.querySelector('button[type=submit]');output.classList.remove('live-error');
+function messageText(value) {
+    return typeof value === "string" ? value : "";
+}
+function el(tag, text) {
+    const node = document.createElement(tag);
+    if (text !== undefined) node.textContent = text;
+    return node;
+}
+function collect(form) {
+    const data = JSON.parse(form.dataset.fixed || "{}");
+    for (const [key, value] of new FormData(form)) {
+        const field = form.elements.namedItem(key);
+        if (value === "" || field.dataset?.navigation !== undefined) continue;
+        data[key] = field.type === "number" || field.hasAttribute?.("data-number")
+            ? Number(value) : key === "cidrBlock" ? value.trim() : value;
+    }
+    if ("confirmPassword" in data) {
+        if (data.password !== data.confirmPassword) throw new Error("Passwords do not match.");
+        delete data.confirmPassword;
+    }
+    const path = form.dataset.path.replace(/:([A-Za-z]+)/g, (_, key) => {
+        if (!Number.isSafeInteger(data[key]) || data[key] < 1)
+            throw new Error("Select a valid record (positive integer required).");
+        const id = data[key];
+        delete data[key];
+        return id;
+    });
+    return { path, data };
+}
+function showError(target, error) {
+    target.classList.add("live-error");
+    target.textContent = error.message;
+}
+function showPlan(output, plan) {
+    output.replaceChildren(el("h2", "Recommendation"), el("p", plan.summary));
+    const names = new Map(plan.resources.map((r) => [r.id, r.name]));
+    for (const resource of plan.resources) {
+        const card = el("article");
+        card.className = "panel spaced";
+        card.append(
+            el("h3", resource.name),
+            el("p", resource.type + " · " + resource.region),
+            el("p", resource.reason)
+        );
+        const specs = [
+            resource.hostingClass,
+            resource.vcpu && resource.vcpu + " vCPU",
+            resource.ramGb && resource.ramGb + " GB RAM",
+            (resource.diskGb || resource.sizeGb) && (resource.diskGb || resource.sizeGb) + " GB storage"
+        ].filter(Boolean);
+        if (specs.length) card.append(el("p", specs.join(" · ")));
+        if (resource.dependsOn.length)
+            card.append(el("p", "Depends on " + resource.dependsOn.map((id) => names.get(id)).join(", ")));
+        output.append(card);
+    }
+    output.append(
+        el("h3", "Capacity"),
+        el(
+            "p",
+            plan.capacityCheck.feasible
+                ? "Capacity is currently available for this plan."
+                : "Insufficient capacity for " + plan.capacityCheck.unavailable.join(", ") + "."
+        )
+    );
+    if (plan.warnings.length) {
+        output.append(el("h3", "Assumptions and warnings"));
+        for (const warning of plan.warnings) output.append(el("p", warning));
+    }
+}
+function navigateAfter(path, message) {
+    // Only human-readable success feedback survives navigation.
+    try {
+        sessionStorage.setItem("portal-notice", message);
+    } catch {
+        /* Navigation also works with storage disabled. */
+    }
+    location.assign(path);
+}
+function verification(form) {
+    const tokenFrom = (url) => new URLSearchParams(url).get("token");
+    let token = tokenFrom(location.hash.slice(1)) || tokenFrom(location.search);
+    history.replaceState(null, "", location.pathname);
+    if (!/^[a-f0-9]{64}$/i.test(token || "")) {
+        form.replaceChildren(el("p", "This verification link is incomplete. Open the link from your email."));
+        const link = el("a", "Request a new verification email");
+        link.href = "/resend-verification";
+        form.append(link);
+        return;
+    }
+    form.addEventListener("submit", async (event) => {
+        event.preventDefault();
+        const button = form.querySelector("button");
+        if (button.disabled) return;
+        button.disabled = true;
         try {
-            const {path,data}=collect(form);const method=form.dataset.method;
-            if((method==='DELETE'||/\/cancel$|\/payments$|\/usage-invoices$/.test(path)&&method!=='GET'&&data.dry_run!==true)&&!window.confirm('Confirm this operation?'))return;
-            button.disabled=true;output.textContent='Processing…';const result=await api(path,method,data);
-            if(path==='/api/auth/login'||path==='/api/auth/login/2fa'){location.assign(result.requires2FA?'/two-factor':'/portal');return;}
-            render(output,result);
-            if(path==='/api/auth/register'||path==='/api/auth/verify-email'){const link=el('a','Go to sign in');link.href='/login';output.append(link);}
-            if(method!=='GET')await refresh();
-        }catch(error){showError(output,error);}finally{button.disabled=false;}
+            await api(form.dataset.path, "POST", { token });
+            token = null;
+            const heading = el("h1", "Email verified");
+            const link = el("a", "Continue to sign in");
+            link.href = "/login";
+            link.className = "button primary spaced";
+            form.closest(".auth-card").replaceChildren(
+                el("span", "✓"),
+                heading,
+                el("p", "Your email address has been verified."),
+                link
+            );
+        } catch (error) {
+            showError(form.querySelector(".form-result"), error);
+            button.disabled = false;
+        }
     });
 }
-const token=document.querySelector('input[name=token]');if(token){const value=new URLSearchParams(location.search).get('token');if(value){token.value=value;history.replaceState(null,'',location.pathname);}}
-document.querySelector('#refresh')?.addEventListener('click',refresh);
-document.querySelector('#logout')?.addEventListener('click',async()=>{try{await api('/api/auth/logout','POST');location.assign('/login');}catch(error){alert(error.message);}});
-refresh();
+for (const form of document.querySelectorAll(".live-form,.record-form")) {
+    if (form.dataset.path === "/api/auth/verify-email") {
+        verification(form);
+        continue;
+    }
+    form.addEventListener("submit", async (event) => {
+        event.preventDefault();
+        const output = form.querySelector(".form-result"),
+            button = event.submitter || form.querySelector("[type=submit]");
+        if (form.dataset.busy) return;
+        try {
+            const { path, data } = collect(form);
+            if (button.dataset.preview !== undefined) data.dry_run = button.dataset.preview === "true";
+            if (
+                (form.dataset.confirm ||
+                    data.dry_run === false ||
+                    (data.status === "inactive" && path.startsWith("/api/hosts/"))) &&
+                !confirm(form.dataset.confirm || "Confirm this change?")
+            )
+                return;
+            form.dataset.busy = "true";
+            button.disabled = true;
+            output.classList.remove("live-error");
+            output.textContent = "Working…";
+            const result = await api(path, form.dataset.method || "POST", data);
+            if (path === "/api/auth/login" || path === "/api/auth/login/2fa") {
+                location.assign(result.requires2FA ? "/two-factor" : "/portal");
+                return;
+            }
+            if (path.includes("/ai/")) {
+                showPlan(output, result);
+                return;
+            }
+            if (path.endsWith("/pricing/calculate")) {
+                if (typeof result.estimated_monthly_price !== "number" || !Number.isFinite(result.estimated_monthly_price))
+                    throw new Error("The server returned an unexpected price estimate.");
+                output.textContent =
+                    "Estimated monthly cost: $" +
+                    Number(result.estimated_monthly_price).toFixed(2) +
+                    " USD. " +
+                    messageText(result.pricing_policy);
+                return;
+            }
+            if (data.dry_run) {
+                if (typeof result.total !== "number" || !Number.isFinite(result.total))
+                    throw new Error("The server returned an unexpected invoice estimate.");
+                output.textContent = "Estimated invoice total: $" + Number(result.total).toFixed(2) + " USD." +
+                    (result.period_complete === false ? " This billing period has not ended; only a preview is available." : "");
+                return;
+            }
+            form.reset();
+            if (path === "/api/auth/2fa/confirm") document.querySelector("#enrollment")?.replaceChildren();
+            if (form.dataset.return) {
+                navigateAfter(form.dataset.return, form.dataset.success || "Changes saved.");
+                return;
+            }
+            output.textContent = messageText(result.message) || "Changes saved.";
+        } catch (error) {
+            showError(output, error);
+        } finally {
+            delete form.dataset.busy;
+            button.disabled = false;
+            for (const input of form.querySelectorAll("input[type=password],input[name=code]"))
+                input.value = "";
+        }
+    });
+}
+document.querySelector("#logout")?.addEventListener("click", async () => {
+    try {
+        await api("/api/auth/logout", "POST");
+        location.assign("/login");
+    } catch (error) {
+        alert(error.message);
+    }
+});

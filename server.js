@@ -19,6 +19,7 @@ const instanceRoutes = require("./backend/PL/routes/instances/instancesRoutes");
 const { authenticate, requireRole } = require("./backend/PL/middleware/access");
 
 const app = express();
+const portalSession = require('./backend/PL/middleware/portalSession');
 const port = Number(process.env.PORT) || 3000;
 
 if (!process.env.SESSION_SECRET || process.env.SESSION_SECRET.length < 32) {
@@ -37,12 +38,13 @@ app.use(
         cookie: {
             httpOnly: true,
             sameSite: "lax",
-            secure: process.env.NODE_ENV === "production",
+            secure: "auto",
             maxAge: 2 * 60 * 60 * 1000
         }
     })
 );
 
+app.use('/api',portalSession.protect);
 app.get("/api-docs.json", (req, res) => res.json(swaggerSpec));
 app.use(
     "/api-docs",
@@ -108,14 +110,30 @@ app.use(
 );
 app.use("/api/resource-groups", require("./backend/PL/routes/instances/resourceGroupRoutes"));
 
+app.use("/api", (req, res) => {
+    res.status(404).json({ error: "API route not found." });
+});
+
+app.use((req, res) => {
+    res.status(404).render("live/browser-error", {
+        title: "Page not found", message: "This page is unavailable."
+    });
+});
+
 app.use((error, req, res, next) => {
+    if (res.headersSent) return next(error);
+    if (!/^\/api(?:\/|$)|^\/api-docs(?:\.json|\/|$)/.test(req.path)) {
+        console.error("Page request failed", {code: error.code || "INTERNAL"});
+        // Use static HTML here so even a template rendering failure cannot expose JSON or a stack trace.
+        return res.status(500).type("html").send('<!doctype html><html lang="en"><meta charset="utf-8"><title>Page unavailable</title><h1>Unable to open this page</h1><p>Please try again.</p><a href="/portal">Return to portal</a></html>');
+    }
     if (error.type === "entity.parse.failed") {
         return res.status(400).json({ error: "Invalid JSON body." });
     }
     if (error.type === "entity.too.large") {
         return res.status(413).json({ error: "Request body is too large." });
     }
-    console.error(error);
+    console.error('Request failed', {code: error.code || 'INTERNAL'});
     return res.status(500).json({ error: "Request failed." });
 });
 

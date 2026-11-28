@@ -1,25 +1,26 @@
+const { idParameter, cloudClass, response } = require("./common");
 // Integrated Developer 1 creation + Developer 2 simulated lifecycle.
-const id = { name: "id", in: "path", required: true, schema: { type: "integer", minimum: 1 } };
+const id = idParameter;
 const errors = {
-    400: { description: "Invalid input" },
-    401: { description: "Not signed in" },
-    403: { description: "Insufficient role" },
-    404: { description: "Instance not found or does not belong to this customer" },
-    409: { description: "Capacity or state conflict" },
-    500: { description: "Unexpected server/database error" }
+    400: response("Invalid input"),
+    401: response("Not signed in"),
+    403: response("Insufficient role"),
+    404: response("Instance not found or does not belong to this customer"),
+    409: response("Capacity or state conflict"),
+    500: response("Unexpected server/database error")
 };
 const endpoint = (summary) => ({
     tags: ["Instances"],
     summary,
     parameters: [id],
-    responses: { 200: { description: "Successful operation" }, ...errors }
+    responses: { 200: response("Successful operation"), ...errors }
 });
 module.exports = {
     "/api/instances": {
         get: {
             tags: ["Instances"],
             summary: "List my VMs",
-            responses: { 200: { description: "Customer instances" }, ...errors }
+            responses: { 200: response("Customer instances"), ...errors }
         },
         post: {
             tags: ["Instances"],
@@ -43,10 +44,7 @@ module.exports = {
                             properties: {
                                 name: { type: "string", example: "demo-vm" },
                                 subnetId: { type: "integer", example: 1 },
-                                hostingClass: {
-                                    type: "string",
-                                    enum: ["Economy", "Business", "Critical"]
-                                },
+                                hostingClass: cloudClass,
                                 vcpu: { type: "integer", minimum: 1, example: 2 },
                                 ramGb: { type: "integer", minimum: 1, example: 4 },
                                 diskGb: { type: "integer", minimum: 1, example: 40 }
@@ -55,7 +53,7 @@ module.exports = {
                     }
                 }
             },
-            responses: { 201: { description: "VM created, host capacity reserved" }, ...errors }
+            responses: { 201: response("VM created, host capacity reserved"), ...errors }
         }
     },
     "/api/instances/{id}": {

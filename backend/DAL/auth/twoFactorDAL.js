@@ -1,8 +1,7 @@
-const transaction = require("../transaction");
 
 async function lockUserForEnrollment(connection, parameters) {
     return connection.execute(
-        `SELECT email, email_verified_at
+        `SELECT email, email_verified_at, password_hash
          FROM Users
          WHERE user_id = ? FOR UPDATE`,
         parameters
@@ -52,7 +51,7 @@ async function consumeTimeStep(connection, parameters) {
 }
 
 module.exports = {
-    ...transaction,
+    removeEnrollment: (connection, id) => connection.execute('DELETE FROM UserTwoFactor WHERE user_id=?', [id]),
     lockUserForEnrollment,
     lockEnrollmentStatus,
     saveEnrollment,

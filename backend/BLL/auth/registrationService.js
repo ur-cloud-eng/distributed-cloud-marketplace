@@ -68,12 +68,12 @@ async function register(input) {
     try {
         const token = await createAndStoreToken(userId);
         const link = new URL("/verify-email", baseUrl);
-        link.searchParams.set("token", token);
+        link.hash = "token=" + token;
         await sendVerificationEmail(email, firstName, link.toString());
         return { message: "Account created. Check your email to verify it before signing in." };
     } catch (error) {
         // The user was already created, and can use /resend-verification.
-        console.error("Unable to send first verification email:", error.message);
+        console.error("Unable to send first verification email:", error.code || "DELIVERY_FAILED");
         return {
             message:
                 "Account created, but verification email could not be sent. Use Resend verification later."

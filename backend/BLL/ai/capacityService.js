@@ -1,4 +1,5 @@
-const { dependencyRules } = require("./recommendationValidator");
+const {regionKey} = require('../../utils/regions');
+const { findResourceGroup } = require("./recommendationValidator");
 
 function positiveSize(value) {
     if (!Number.isSafeInteger(value) || value <= 0 || value > 2147483647) {
@@ -21,12 +22,7 @@ function checkProposalCapacity(proposal, capacity) {
         }
         if (resource.type === "Virtual Network" || resource.type === "Subnet") continue;
 
-        let parent = resource;
-        while (parent.type !== "Resource Group") {
-            const requiredType = dependencyRules[parent.type];
-            parent = parent.dependsOn.map(id => byId.get(id)).find(item => item?.type === requiredType);
-            if (!parent) throw new Error("Missing parent resource.");
-        }
+        const parent = findResourceGroup(resource, byId);
 
         const storage = resource.type === "Blob Storage" || resource.type === "File Storage";
         const cpu = storage ? 0 : positiveSize(resource.vcpu);
@@ -35,7 +31,7 @@ function checkProposalCapacity(proposal, capacity) {
         if (!["Economy", "Business", "Critical"].includes(resource.hostingClass)) {
             throw new Error("Invalid hosting class.");
         }
-        const host = hosts.find(h => h.region === parent.region && h.hosting_class === resource.hostingClass &&
+        const host = hosts.find(h => regionKey(h.region) === regionKey(parent.region) && h.hosting_class === resource.hostingClass &&
             h.free_cpu >= cpu && h.free_ram_gb >= ram && h.free_disk_gb >= disk);
         if (host) {
             host.free_cpu -= cpu;

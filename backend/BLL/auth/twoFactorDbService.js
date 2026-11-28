@@ -1,17 +1,21 @@
+const { withTransaction } = require("../../DAL/dbconn");
+const bcrypt = require('bcrypt');
+const {createHash} = require('node:crypto');
+const {HttpError} = require('../../utils/util');
 const dal = require("../../DAL/auth/twoFactorDAL");
 const { createTwoFactorSetup, verifyTwoFactorCode } = require("./twoFactorService");
 
+function validateUserId(userId) {
+    if (!Number.isSafeInteger(userId) || userId <= 0) throw new Error("Invalid user ID");
+}
+
+const validCode = (code) => typeof code === "string" && /^\d{6}$/.test(code);
+
 // Start Google Authenticator enrollment
 async function startTwoFactorEnrollment(userId) {
-    if (!Number.isSafeInteger(userId) || userId <= 0) {
-        throw new Error("Invalid user ID");
-    }
+    validateUserId(userId);
 
-    const connection = await dal.getConnection();
-
-    try {
-        await dal.beginTransaction(connection);
-
+    return withTransaction(async (connection) => {
         // Lock and check the user's account
         const [users] = await dal.lockUserForEnrollment(connection, [userId]);
 
@@ -30,34 +34,21 @@ async function startTwoFactorEnrollment(userId) {
         // Save encrypted secret to MySQL
         await dal.saveEnrollment(connection, [setup.encryptedSecret, userId]);
 
-        await dal.commit(connection);
-
         return {
             qrCode: setup.qrCode,
             manualKey: setup.manualKey
         };
-    } catch (error) {
-        await dal.rollback(connection);
-        throw error;
-    } finally {
-        dal.release(connection);
-    }
+    });
 }
 
 async function confirmTwoFactorEnrollment(userId, code) {
-    if (!Number.isSafeInteger(userId) || userId <= 0) {
-        throw new Error("Invalid user ID");
-    }
+    validateUserId(userId);
 
-    if (typeof code !== "string" || !/^\d{6}$/.test(code)) {
+    if (!validCode(code)) {
         throw new Error("Invalid 2FA code");
     }
 
-    const connection = await dal.getConnection();
-
-    try {
-        await dal.beginTransaction(connection);
-
+    return withTransaction(async (connection) => {
         // Lock the enrollment record
         const [rows] = await dal.lockEnrollmentForConfirmation(connection, [userId]);
 
@@ -86,43 +77,47 @@ async function confirmTwoFactorEnrollment(userId, code) {
         // Activate 2FA and record the consumed time step
         await dal.enableEnrollment(connection, [result.timeStep, userId]);
 
-        await dal.commit(connection);
-
         return {
             success: true,
             message: "Two-factor authentication enabled"
         };
-    } catch (error) {
-        await dal.rollback(connection);
-        throw error;
-    } finally {
-        dal.release(connection);
-    }
+    });
 }
 
-async function verifyLoginTwoFactor(userId, code) {
-    if (!Number.isSafeInteger(userId) || userId <= 0) {
-        throw new Error("Invalid user ID");
-    }
+async function disableTwoFactor(userId, password, code) {
+    if (typeof password !== 'string' || !password || Buffer.byteLength(password) > 72 ||
+        !validCode(code)) throw new HttpError(400, 'Enter your current password and a fresh six-digit code.');
+    return withTransaction(async (connection) => {
+        const [[user]] = await dal.lockUserForEnrollment(connection, [userId]);
+        const [[enrollment]] = await dal.lockEnrollmentForLogin(connection, [userId]);
+        if (!user?.email_verified_at || !enrollment?.enabled_at ||
+            !await bcrypt.compare(password,user.password_hash) ||
+            !(await verifyTwoFactorCode(userId,enrollment.encrypted_secret,code,enrollment.last_used_step)).valid)
+            throw new HttpError(400, 'Check your password and enter a fresh authenticator code.');
+        await dal.removeEnrollment(connection,userId);
+    });
+}
 
-    if (typeof code !== "string" || !/^\d{6}$/.test(code)) {
+async function verifyLoginTwoFactor(userId, code, enrollmentVersion) {
+    validateUserId(userId);
+
+    if (!validCode(code)) {
         return { valid: false };
     }
 
-    const connection = await dal.getConnection();
-
-    try {
-        await dal.beginTransaction(connection);
-
+    const invalidCode = new Error("Invalid 2FA login code");
+    return withTransaction(async (connection) => {
         // Lock the user's 2FA configuration
         const [rows] = await dal.lockEnrollmentForLogin(connection, [userId]);
 
         if (!rows.length || !rows[0].enabled_at) {
-            await dal.rollback(connection);
-            return { valid: false };
+            throw invalidCode;
         }
 
         const twoFactor = rows[0];
+        if (createHash('sha256').update(twoFactor.encrypted_secret).digest('hex') !== enrollmentVersion) {
+            throw invalidCode;
+        }
 
         // Verify Google Authenticator code
         const result = await verifyTwoFactorCode(
@@ -133,8 +128,7 @@ async function verifyLoginTwoFactor(userId, code) {
         );
 
         if (!result.valid) {
-            await dal.rollback(connection);
-            return { valid: false };
+            throw invalidCode;
         }
 
         // Prevent replay of previously accepted codes
@@ -145,22 +139,18 @@ async function verifyLoginTwoFactor(userId, code) {
         ]);
 
         if (update.affectedRows !== 1) {
-            await dal.rollback(connection);
-            return { valid: false };
+            throw invalidCode;
         }
 
-        await dal.commit(connection);
-
         return { valid: true };
-    } catch (error) {
-        await dal.rollback(connection);
+    }).catch((error) => {
+        if (error === invalidCode) return { valid: false };
         throw error;
-    } finally {
-        dal.release(connection);
-    }
+    });
 }
 
 module.exports = {
+    disableTwoFactor,
     startTwoFactorEnrollment,
     confirmTwoFactorEnrollment,
     verifyLoginTwoFactor

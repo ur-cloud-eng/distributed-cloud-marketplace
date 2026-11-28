@@ -17,7 +17,7 @@ async function findById(userId) {
 async function findForLogin(email) {
     const [rows] = await db.execute(
         `SELECT u.user_id, u.password_hash, u.role,
-                u.email_verified_at, tf.enabled_at
+                u.email_verified_at, tf.enabled_at, SHA2(tf.encrypted_secret,256) AS enrollment_version
          FROM Users u
          LEFT JOIN UserTwoFactor tf ON tf.user_id = u.user_id
          WHERE u.email = ?

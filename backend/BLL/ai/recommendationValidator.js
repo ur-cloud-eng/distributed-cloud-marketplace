@@ -110,4 +110,14 @@ function validateRecommendation(proposal) {
     return true;
 }
 
-module.exports = { validateRecommendation, dependencyRules };
+function findResourceGroup(resource, byId) {
+    let parent = resource;
+    while (parent.type !== "Resource Group") {
+        const requiredType = dependencyRules[parent.type];
+        parent = parent.dependsOn.map(id => byId.get(id)).find(item => item?.type === requiredType);
+        if (!parent) throw new Error("Missing parent resource.");
+    }
+    return parent;
+}
+
+module.exports = { validateRecommendation, dependencyRules, findResourceGroup };

@@ -1,0 +1,7 @@
+<nav class="filters"><a class="button" href="<%= currentPath %>">All messages</a><a class="button"
+        href="?filter=unread">Unread</a></nav><% if(!messages.length){ %><p class="empty-state panel">No messages in this view.</p>
+<% } %><div class="stack"><% for(const m of messages){ %><article class="panel">
+        <h3><%= m.title %></h3><small><%= m.created_at %> UTC</small>
+        <p><%= m.message %></p><% if(!m.is_read){ %><button data-action="/api/notifications/<%= m.id %>/read" data-method="PATCH">
+            Mark as read</button><% } %>
+    </article><% } %></div>

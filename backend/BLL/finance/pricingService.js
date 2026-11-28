@@ -2,11 +2,11 @@ const repository = require("../../DAL/finance/pricing");
 const db = require("../../DAL/dbconn");
 const { withTransaction } = db;
 const { priceQuantity, sumMoney, HttpError } = require("../../utils/util");
+const { validQuantity, validRate, validateBillingHours } = require("./billingValidation");
 const { bad, notFound } = require("../../utils/helpers");
 const {
     RESOURCE_TYPES,
     MAX_MONEY,
-    MAX_QUANTITY,
     CLOUD_CLASSES,
     HOURS_PER_MONTH
 } = require("../../utils/constants");
@@ -14,19 +14,9 @@ const listPrices = async () => (await repository.listActiveRules())[0];
 
 async function calculatePrice({ cloud_class, cpu_cores, ram_gb, storage_gb, gpu_units = 0 }) {
     if (!CLOUD_CLASSES.includes(cloud_class)) throw bad("Invalid cloud class.");
-    if (!Number.isFinite(HOURS_PER_MONTH) || HOURS_PER_MONTH <= 0)
-        throw new HttpError(500, { error: "Invalid billing hours per month." });
+    validateBillingHours();
     const amounts = { CPU: cpu_cores, RAM: ram_gb, Storage: storage_gb, GPU: gpu_units };
-    if (
-        Object.values(amounts).some(
-            (value) =>
-                typeof value !== "number" ||
-                !Number.isFinite(value) ||
-                value < 0 ||
-                value > MAX_QUANTITY ||
-                Number(value.toFixed(4)) !== value
-        )
-    )
+    if (Object.values(amounts).some((value) => !validQuantity(value)))
         throw bad(
             "Resource quantities must be non-negative numbers with up to four decimal places within the supported range."
         );
@@ -39,7 +29,7 @@ async function calculatePrice({ cloud_class, cpu_cores, ram_gb, storage_gb, gpu_
     if (missing.length)
         throw new HttpError(409, { error: `Missing pricing rules: ${missing.join(", ")}` });
 
-    if (required.some((type) => !Number.isFinite(rates[type]) || rates[type] < 0))
+    if (required.some((type) => !validRate(rates[type])))
         throw new HttpError(409, { error: "Invalid pricing rule." });
 
     const breakdown = Object.fromEntries(

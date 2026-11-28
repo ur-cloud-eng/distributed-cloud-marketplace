@@ -1,0 +1,2 @@
+<div class="metrics"><% for(const [label,value] of [['Invoices',summary.invoices.count],['Unpaid invoices',summary.invoices.unpaid_count],['Paid invoices',summary.invoices.paid_count],['Payments received','$'+Number(summary.payments.recorded_total).toFixed(2)],['Commission','$'+Number(summary.earnings.platform_commission).toFixed(2)]]){ %><div class="panel"><span><%= label %></span><strong><%= value %></strong></div>
+    <% } %></div><a class="button" href="<%= base %>/finance">Manage invoices</a><%- include('provider-totals') %>

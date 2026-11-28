@@ -57,7 +57,7 @@ function requireRole(...allowedRoles) {
 function sendError(res, error, fallbackMessage = "Request failed.") {
     if (error instanceof HttpError) return res.status(error.status).json(error.body);
 
-    console.error(error);
+    console.error('API request failed', {code: error.code || 'INTERNAL'});
 
     if (
         [

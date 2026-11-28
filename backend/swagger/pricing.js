@@ -1,3 +1,4 @@
+const { idParameter, unitPrice, response, jsonBody } = require("./common");
 // Pricing endpoints for Swagger UI.
 module.exports = {
     "/api/pricing": {
@@ -5,34 +6,17 @@ module.exports = {
             tags: ["Pricing"],
             summary: "List pricing rules",
             responses: {
-                200: {
-                    description: "Pricing rules"
-                }
+                200: response("Pricing rules")
             }
         },
         post: {
             tags: ["Pricing"],
             summary: "Create or reactivate a pricing rule (Admin)",
-            requestBody: {
-                required: true,
-                content: {
-                    "application/json": {
-                        schema: {
-                            $ref: "#/components/schemas/PricingRule"
-                        }
-                    }
-                }
-            },
+            requestBody: jsonBody({ $ref: "#/components/schemas/PricingRule" }),
             responses: {
-                201: {
-                    description: "Rule created"
-                },
-                400: {
-                    description: "Invalid input"
-                },
-                409: {
-                    description: "Resource and class combination already exists"
-                }
+                201: response("Rule created"),
+                400: response("Invalid input"),
+                409: response("Resource and class combination already exists")
             }
         }
     },
@@ -42,25 +26,11 @@ module.exports = {
             summary: "Calculate monthly and hourly resource price estimates",
             description:
                 "Estimates full allocation at active monthly rates. Invoices use actual metered usage and rates active at invoice generation. Stored invoice line prices are unaffected by later price changes. Only positive quantities require active pricing rules. Unused categories contribute zero, and missing rates are omitted from unit_prices.",
-            requestBody: {
-                required: true,
-                content: {
-                    "application/json": {
-                        schema: {
-                            $ref: "#/components/schemas/CalculatePrice"
-                        }
-                    }
-                }
-            },
+            requestBody: jsonBody({ $ref: "#/components/schemas/CalculatePrice" }),
             responses: {
-                200: {
-                    description:
-                        "Calculated estimate with estimated_monthly_price, estimated_hourly_price, hours_per_month, currency and price_breakdown"
-                },
-                400: {
-                    description: "Invalid input"
-                },
-                409: { description: "Pricing rule missing or invalid for a requested resource" }
+                200: response("Calculated estimate with estimated_monthly_price, estimated_hourly_price, hours_per_month, currency and price_breakdown"),
+                400: response("Invalid input"),
+                409: response("Pricing rule missing or invalid for a requested resource")
             }
         }
     },
@@ -69,26 +39,18 @@ module.exports = {
             tags: ["Pricing"],
             summary: "Retire an active pricing rule (Admin)",
             parameters: [
-                { name: "id", in: "path", required: true, schema: { type: "integer", minimum: 1 } }
+                idParameter
             ],
             responses: {
-                200: { description: "Rule deactivated" },
-                404: { description: "Active rule not found" }
+                200: response("Rule deactivated"),
+                404: response("Active rule not found")
             }
         },
         put: {
             tags: ["Pricing"],
             summary: "Update a pricing rule (Admin)",
             parameters: [
-                {
-                    name: "id",
-                    in: "path",
-                    required: true,
-                    schema: {
-                        type: "integer",
-                        minimum: 1
-                    }
-                }
+                idParameter
             ],
             requestBody: {
                 required: true,
@@ -98,27 +60,16 @@ module.exports = {
                             type: "object",
                             required: ["unit_price"],
                             properties: {
-                                unit_price: {
-                                    type: "number",
-                                    minimum: 0,
-                                    maximum: 99999999.99,
-                                    multipleOf: 0.01
-                                }
+                                unit_price: unitPrice
                             }
                         }
                     }
                 }
             },
             responses: {
-                200: {
-                    description: "Price updated"
-                },
-                400: {
-                    description: "Invalid input"
-                },
-                404: {
-                    description: "Rule not found"
-                }
+                200: response("Price updated"),
+                400: response("Invalid input"),
+                404: response("Rule not found")
             }
         }
     }

@@ -1,3 +1,4 @@
+const regionCapacity = require('./capacityService');
 const db = require("../../DAL/dbconn");
 const groups = require("../../DAL/instances/resourceGroup");
 const dal = require("../../DAL/instances/resourceAllocation");
@@ -35,7 +36,7 @@ async function create(customerId, groupId, model, data, validateDependency) {
                 break;
             }
         }
-        if (!selected) fail(409, "No compatible host has sufficient capacity.");
+        if (!selected) fail(409, await regionCapacity.explain(group.region, data, connection));
         const entityId = await model.insert(connection, groupId, data);
         const resourceId = await dal.register(
             connection,

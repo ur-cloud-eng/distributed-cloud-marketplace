@@ -34,17 +34,17 @@ END$$
 CREATE TRIGGER trg_host_provider_role_update
 BEFORE UPDATE ON ProviderHosts FOR EACH ROW
 BEGIN
+    DECLARE v_cpu, v_ram, v_disk DECIMAL(65,0);
     IF NEW.provider_user_id <> OLD.provider_user_id AND NOT EXISTS
        (SELECT 1 FROM Users u WHERE u.user_id=NEW.provider_user_id
         AND u.role='provider' AND u.email_verified_at IS NOT NULL) THEN
         SIGNAL SQLSTATE '45000' SET MESSAGE_TEXT='Host owner must be a verified provider';
     END IF;
-    IF NEW.total_cpu < (SELECT COALESCE(SUM(allocated_cpu),0) FROM HostCapacityAllocations
-                        WHERE host_id=OLD.host_id AND released_at IS NULL)
-       OR NEW.total_ram_gb < (SELECT COALESCE(SUM(allocated_ram_gb),0) FROM HostCapacityAllocations
-                             WHERE host_id=OLD.host_id AND released_at IS NULL)
-       OR NEW.total_disk_gb < (SELECT COALESCE(SUM(allocated_disk_gb),0) FROM HostCapacityAllocations
-                              WHERE host_id=OLD.host_id AND released_at IS NULL) THEN
+    SELECT COALESCE(SUM(allocated_cpu),0), COALESCE(SUM(allocated_ram_gb),0),
+           COALESCE(SUM(allocated_disk_gb),0)
+    INTO v_cpu, v_ram, v_disk
+    FROM HostCapacityAllocations WHERE host_id=OLD.host_id AND released_at IS NULL;
+    IF NEW.total_cpu < v_cpu OR NEW.total_ram_gb < v_ram OR NEW.total_disk_gb < v_disk THEN
         SIGNAL SQLSTATE '45000' SET MESSAGE_TEXT='Host capacity below active reservations';
     END IF;
 END$$
@@ -329,66 +329,6 @@ BEGIN
     SELECT LAST_INSERT_ID(), v_customer_id, h.provider_user_id, 'Storage',
            p_hosting_class, p_disk_gb, UTC_TIMESTAMP(6)
     FROM ProviderHosts h WHERE h.host_id = p_host_id;
-    COMMIT;
-END$$
-
-CREATE PROCEDURE sp_RegisterResource(
-    IN p_group_id INT, IN p_customer_id INT,
-    IN p_resource_type VARCHAR(30), IN p_entity_id INT,
-    OUT p_new_resource_id INT
-)
-BEGIN
-    DECLARE v_actual_group INT DEFAULT NULL;
-    DECLARE v_db_engine VARCHAR(30) DEFAULT NULL;
-    DECLARE v_initial_status VARCHAR(20) DEFAULT 'created';
-    DECLARE EXIT HANDLER FOR SQLEXCEPTION BEGIN ROLLBACK; RESIGNAL; END;
-    SET p_new_resource_id=NULL;
-    START TRANSACTION;
-    IF NOT EXISTS (
-        SELECT 1 FROM ResourceGroups g JOIN Users u ON u.user_id=g.customer_user_id
-        WHERE g.group_id=p_group_id AND g.customer_user_id=p_customer_id
-        AND g.status='active' AND u.role='customer' AND u.email_verified_at IS NOT NULL
-    ) THEN
-        SIGNAL SQLSTATE '45000' SET MESSAGE_TEXT='Invalid resource group or customer';
-    END IF;
-    CASE
-      WHEN p_resource_type='LOAD_BALANCER' THEN
-        SELECT MAX(n.group_id) INTO v_actual_group FROM LoadBalancers l
-        JOIN VirtualNetworks n ON n.vnet_id=l.vnet_id WHERE l.lb_id=p_entity_id;
-      WHEN p_resource_type IN ('BLOB_STORAGE','FILE_STORAGE') THEN
-        SELECT MAX(group_id) INTO v_actual_group FROM StorageVolumes
-        WHERE storage_id=p_entity_id AND storage_type=p_resource_type;
-        SET v_initial_status='active';
-      WHEN p_resource_type='SQL_SERVER' THEN
-        SELECT MAX(group_id), MAX(engine) INTO v_actual_group,v_db_engine
-        FROM ManagedDatabases WHERE database_id=p_entity_id;
-      WHEN p_resource_type='POSTGRESQL' THEN
-        SELECT MAX(group_id), MAX(engine) INTO v_actual_group,v_db_engine
-        FROM ManagedDatabases WHERE database_id=p_entity_id;
-      WHEN p_resource_type='MYSQL' THEN
-        SELECT MAX(group_id), MAX(engine) INTO v_actual_group,v_db_engine
-        FROM ManagedDatabases WHERE database_id=p_entity_id;
-      WHEN p_resource_type='WEB_APP' THEN
-        SELECT MAX(group_id) INTO v_actual_group FROM WebApps WHERE webapp_id=p_entity_id;
-      ELSE
-        SIGNAL SQLSTATE '45000' SET MESSAGE_TEXT='Invalid type for registration';
-    END CASE;
-    IF v_actual_group IS NULL OR v_actual_group <> p_group_id THEN
-        SIGNAL SQLSTATE '45000' SET MESSAGE_TEXT='Resource not in customer group';
-    END IF;
-    IF p_resource_type IN ('SQL_SERVER','POSTGRESQL','MYSQL') AND
-       (v_db_engine IS NULL OR v_db_engine <> p_resource_type) THEN
-        SIGNAL SQLSTATE '45000' SET MESSAGE_TEXT='Database engine mismatch';
-    END IF;
-    INSERT INTO ResourceRegistry
-      (group_id,customer_user_id,resource_type,lb_id,storage_id,database_id,webapp_id,status,activated_at)
-    VALUES(p_group_id,p_customer_id,p_resource_type,
-      IF(p_resource_type='LOAD_BALANCER',p_entity_id,NULL),
-      IF(p_resource_type IN ('BLOB_STORAGE','FILE_STORAGE'),p_entity_id,NULL),
-      IF(p_resource_type IN ('SQL_SERVER','POSTGRESQL','MYSQL'),p_entity_id,NULL),
-      IF(p_resource_type='WEB_APP',p_entity_id,NULL),v_initial_status,
-      IF(v_initial_status='active',UTC_TIMESTAMP(),NULL));
-    SET p_new_resource_id=LAST_INSERT_ID();
     COMMIT;
 END$$
 

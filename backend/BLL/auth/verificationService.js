@@ -1,3 +1,4 @@
+const { withTransaction } = require("../../DAL/dbconn");
 const dal = require("../../DAL/auth/verificationDAL");
 const { createVerificationToken, hashVerificationToken } = require("./verificationToken");
 const { sendVerificationEmail } = require("./emailService");
@@ -5,11 +6,7 @@ const { sendVerificationEmail } = require("./emailService");
 // 1. Generate and store a verification token
 async function createAndStoreToken(userId) {
     const { token, tokenHash } = createVerificationToken();
-    const connection = await dal.getConnection();
-
-    try {
-        await dal.beginTransaction(connection);
-
+    return withTransaction(async (connection) => {
         const [users] = await dal.lockUserForVerification(connection, [userId]);
 
         if (users.length === 0) throw new Error("User not found");
@@ -27,14 +24,8 @@ async function createAndStoreToken(userId) {
         // Store the hashed token with 30-minute expiration
         await dal.insertToken(connection, [userId, tokenHash]);
 
-        await dal.commit(connection);
         return token;
-    } catch (error) {
-        await dal.rollback(connection);
-        throw error;
-    } finally {
-        dal.release(connection);
-    }
+    });
 }
 
 // 2. Verify the customer's email
@@ -44,11 +35,7 @@ async function verifyEmailToken(token) {
     }
 
     const tokenHash = hashVerificationToken(token);
-    const connection = await dal.getConnection();
-
-    try {
-        await dal.beginTransaction(connection);
-
+    return withTransaction(async (connection) => {
         // Find the token
         const [tokens] = await dal.findToken(connection, [tokenHash]);
 
@@ -70,18 +57,11 @@ async function verifyEmailToken(token) {
         // Mark the email as verified
         await dal.markEmailVerified(connection, [user_id]);
 
-        await dal.commit(connection);
-
         return {
             success: true,
             userId: user_id
         };
-    } catch (error) {
-        await dal.rollback(connection);
-        throw error;
-    } finally {
-        dal.release(connection);
-    }
+    });
 }
 
 // 3. Resend verification email
@@ -110,13 +90,13 @@ async function resendVerification(email) {
         // Construct verification URL
         const url = new URL("/verify-email", process.env.APP_BASE_URL);
 
-        url.searchParams.set("token", token);
+        url.hash = "token=" + token;
 
         // Send verification email using Brevo
         await sendVerificationEmail(normalizedEmail, user.first_name, url.toString());
     } catch (error) {
         // Avoid revealing account existence or status
-        console.error("Verification resend failed:", error.message);
+        console.error("Verification resend failed:", error.code || "DELIVERY_FAILED");
     }
 
     return { message };

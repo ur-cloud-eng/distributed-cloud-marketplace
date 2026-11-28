@@ -21,11 +21,11 @@ async function listEarnings(providerId) {
 
     return query(
         `
-        SELECT pe.provider_id,
+        SELECT pe.provider_id, MAX(u.email) AS provider_email,
                ROUND(SUM(pe.gross_amount), 2) AS gross_earnings,
                ROUND(SUM(pe.commission_amount), 2) AS platform_commission,
                ROUND(SUM(pe.net_amount), 2) AS net_earnings
-        FROM provider_earnings pe
+        FROM provider_earnings pe JOIN Users u ON u.user_id=pe.provider_id
         ${w.sql}
         GROUP BY pe.provider_id
         ORDER BY pe.provider_id

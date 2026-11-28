@@ -1,0 +1,30 @@
+<% const vm=row.kind==='VIRTUAL_MACHINE';
+const properties=[['Type',row.type.label],['Status',row.status],['Resource group',row.group],['Region',row.region],['Virtual network',row.network],['Subnet',row.subnet],['Network CIDR',row.cidr_block],['Hosting class',row.hosting_class],['vCPU',row.vcpu || null],['RAM (GB)',row.ram_gb || null],['Disk (GB)',row.disk_gb],['Hourly estimate (USD)',row.hourly_price],['Algorithm',row.algorithm],['Linked database',row.kind==='WEB_APP'?(row.database || 'None'):null],['Created (UTC)',row.created_at]];
+const children=rows.filter(child=>row.kind==='RESOURCE_GROUP'? child.group_id===row.id && child.kind!=='RESOURCE_GROUP':row.kind==='VIRTUAL_NETWORK'?child.vnet_id===row.id && ['SUBNET','LOAD_BALANCER'].includes(child.kind):row.kind==='SUBNET'?child.subnet_id===row.id:['SQL_SERVER','POSTGRESQL','MYSQL'].includes(row.kind) && child.database_id===row.id);
+%><div class="two-column">
+    <section class="panel">
+        <h2>Properties</h2>
+        <dl class="property-list"><% for(const [label,value] of properties.filter(x=>x[1]!=null)){ %><div>
+                <dt><%= label %></dt>
+                <dd><%= value %></dd>
+            </div><% } %></dl>
+    </section>
+    <aside class="stack">
+        <section class="panel">
+            <h2>Manage resource</h2>
+            <% if(vm){ %><p class="muted">Stopping a VM pauses compute usage. Capacity stays reserved and storage billing
+                continues until cancellation.</p>
+            <% if(row.status==='stopped' && row.host_status==='available' && ['created','stopped'].includes(row.registry_status)){ %><button data-action="<%= row.api %>/start">Start VM</button><% } else if(row.status==='running'){ %><button
+                data-action="<%= row.api %>/stop">Stop VM</button><% } else if(row.host_status!=='available'){ %><p>The host is unavailable for starts.</p>
+            <% } } %>
+            <button class="danger" data-action="<%= row.api %>" data-method="DELETE"
+                data-confirm="Cancel this resource? This cannot be undone." data-return="<%= base %>/resources">Cancel
+                resource</button>
+        </section>
+        <section class="panel">
+            <h2>Dependent resources</h2><% if(children.length){ %><ul><% for(const item of children){ %><li><a href="<%= item.href %>"><%= item.name %></a> ·
+                    <%= item.type.label %></li><% } %></ul><% }else{ %><p class="muted">No active dependents.</p>
+            <% } %>
+        </section>
+    </aside>
+</div>

@@ -1,18 +1,19 @@
+const { integerId, cloudClass, response } = require("./common");
 const errors = {
-    400: { description: "Invalid input" },
-    401: { description: "Not signed in" },
-    403: { description: "Access denied" },
-    404: { description: "Not found" },
-    409: { description: "Dependency or capacity conflict" }
+    400: response("Invalid input"),
+    401: response("Not signed in"),
+    403: response("Access denied"),
+    404: response("Not found"),
+    409: response("Dependency or capacity conflict")
 };
 const str = { type: "string" };
-const num = { type: "integer", minimum: 1 };
+const num = integerId;
 const name = { type: "string", maxLength: 100 };
 const cidr = { type: "string", example: "10.0.0.0/24" };
 const hostFields = {
     name,
     region: str,
-    hostingClass: { type: "string", enum: ["Economy", "Business", "Critical"] },
+    hostingClass: cloudClass,
     totalCpu: num,
     totalRamGb: num,
     totalDiskGb: num
@@ -29,7 +30,7 @@ function operation(path, summary, code = 200, fields, required = []) {
         tags: ["Resource Management"],
         summary,
         parameters: params(path),
-        responses: { [code]: { description: "Success" }, ...errors }
+        responses: { [code]: response("Success"), ...errors }
     };
     if (fields)
         op.requestBody = {

@@ -86,8 +86,6 @@ CREATE TABLE ResourceUsagePeriods (
     started_at DATETIME(6) NOT NULL,
     ended_at DATETIME(6) NULL,
     created_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
-    CONSTRAINT fk_usage_resource FOREIGN KEY (resource_id) REFERENCES ResourceRegistry(resource_id)
-        ON DELETE RESTRICT,
     CONSTRAINT fk_usage_owner FOREIGN KEY (resource_id,customer_id)
         REFERENCES ResourceRegistry(resource_id,customer_user_id) ON DELETE RESTRICT,
     CONSTRAINT fk_usage_provider FOREIGN KEY (provider_id) REFERENCES Users(user_id)

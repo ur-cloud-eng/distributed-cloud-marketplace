@@ -1,0 +1,36 @@
+<div class="two-column">
+    <section class="panel">
+        <h2>Profile</h2>
+        <dl class="property-list"><% for(const [label,value] of [['Name',profile.firstName+' '+profile.lastName],['Email',profile.email],['Role',profile.role]]){ %><div>
+                <dt><%= label %></dt>
+                <dd><%= value %></dd>
+            </div><% } %></dl>
+    </section>
+    <section class="panel" id="security">
+        <h2>Two-factor authentication</h2>
+        <p class="status"><%= enabled?'Enabled':'Disabled' %></p>
+        <% if(enabled){ %><details>
+            <summary>Disable two-factor authentication</summary>
+            <form method="post" action="/form-unavailable" class="record-form" data-path="/api/auth/2fa/disable" data-method="POST" data-return="<%= currentPath %>"
+                data-success="Two-factor authentication disabled.">
+                <div class="form-field">
+                    <label>Current password
+                        <input type="password" name="password" required autocomplete="current-password">
+                    </label>
+                </div><%- include('code') %><button type="submit">Disable two-factor authentication</button>
+                <p role="status" class="form-result"></p>
+            </form>
+        </details>
+        <% }else{ %><p class="muted spaced">Use an authenticator app to confirm future sign-ins.</p>
+        <button id="enroll">Enable two-factor authentication</button>
+        <div id="enrollment" hidden>
+            <p>Scan this code with your authenticator or enter the setup key.</p>
+            <div id="setup-key"></div>
+            <form method="post" action="/form-unavailable" class="record-form" data-path="/api/auth/2fa/confirm" data-method="POST" data-return="<%= currentPath %>"
+                data-success="Two-factor authentication enabled."><%- include('code') %><button type="submit">Confirm enrollment
+                </button>
+                <p role="status" class="form-result"></p>
+            </form>
+        </div><% } %>
+    </section>
+</div>

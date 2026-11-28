@@ -1,0 +1,11 @@
+<p><%= invoice.period_start %> – <%= invoice.period_end %> · <%= invoice.status %></p>
+<section>
+    <h2>Invoice items</h2><%- include('ledger',{rows:invoice.items,columns:[['resource_type','Resource'],['cloud_class','Class'],['quantity','Quantity'],['unit_price','Unit price (USD)'],['line_total','Total (USD)']],empty:'No invoice items.'}) %>
+</section>
+<section class="panel">
+    <h2>Total</h2><strong>$<%= Number(invoice.total).toFixed(2) %> USD</strong>
+    <% if(invoice.status==='Unpaid'){ if(role==='customer'){ %><button data-action="/api/customers/me/payments" data-body="<%= JSON.stringify({invoice_id:invoice.id}) %>"
+        data-confirm="Record a simulated payment for this invoice?" data-success="Payment recorded.">Pay invoice
+    </button><% }else{ %><button data-action="/api/billing/invoices/<%= invoice.id %>/cancel" data-method="PATCH"
+        data-confirm="Cancel this invoice?" data-success="Invoice cancelled.">Cancel invoice</button><% } } %>
+</section>

@@ -1,3 +1,4 @@
+const {regionKey} = require('../../utils/regions');
 const db = require("../dbconn");
 
 async function getAvailableProviderCapacity() {
@@ -23,7 +24,7 @@ async function getAvailableProviderCapacity() {
   const [rows] = await db.execute(sql);
 
   return rows.map((row) => ({
-    region: row.region,
+    region: regionKey(row.region),
     hosting_class: row.hosting_class,
     free_cpu: Number(row.free_cpu),
     free_ram_gb: Number(row.free_ram_gb),

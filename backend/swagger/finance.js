@@ -1,3 +1,4 @@
+const { integerId, response } = require("./common");
 // Finance endpoints for Swagger UI.
 module.exports = {
     "/api/finance/payments": {
@@ -10,16 +11,11 @@ module.exports = {
                     in: "query",
                     required: false,
                     description: "Filter by invoice",
-                    schema: {
-                        type: "integer",
-                        minimum: 1
-                    }
+                    schema: integerId
                 }
             ],
             responses: {
-                200: {
-                    description: "Payment list"
-                }
+                200: response("Payment list")
             }
         }
     },
@@ -33,16 +29,11 @@ module.exports = {
                     in: "query",
                     required: false,
                     description: "Filter by provider",
-                    schema: {
-                        type: "integer",
-                        minimum: 1
-                    }
+                    schema: integerId
                 }
             ],
             responses: {
-                200: {
-                    description: "Gross earnings, platform commission and net earnings by provider"
-                }
+                200: response("Gross earnings, platform commission and net earnings by provider")
             }
         }
     },
@@ -51,9 +42,7 @@ module.exports = {
             tags: ["Finance"],
             summary: "Get financial dashboard totals (Admin)",
             responses: {
-                200: {
-                    description: "Invoice counts by status, simulated payment totals, gross and net earnings, platform commission and notification counts in USD"
-                }
+                200: response("Invoice counts by status, simulated payment totals, gross and net earnings, platform commission and notification counts in USD")
             }
         }
     }

@@ -1,3 +1,4 @@
+const { response } = require("./common");
 // Central Swagger configuration. Endpoints are grouped by feature.
 const system = require("./system");
 const auth = require("./auth");
@@ -19,7 +20,7 @@ function adminOperation(operation, overrides = {}) {
         ...overrides,
         responses: {
             ...operation.responses,
-            403: { description: "Administrator role required" }
+            403: response("Administrator role required")
         }
     };
 }
@@ -30,7 +31,7 @@ module.exports = {
         title: "Cloud Marketplace API",
         version: "1.0.0",
         description:
-            "Marketplace APIs secured with session authentication. Admin bills actual resource usage through /api/billing/usage-invoices. Provider IDs are required for manually created invoices. No real money is transferred."
+            "Marketplace APIs secured with session authentication. Admin bills actual resource usage through /api/billing/usage-invoices. No real money is transferred."
     },
     servers: [
         {
@@ -78,12 +79,12 @@ module.exports = {
                         requirements: { type: "string", minLength: 10, maxLength: 4000 }
                     }
                 } } } },
-                responses: { 200: { description: "Suggested resources, reasons, warnings and advisory capacity check" },
-                    400: { description: "Invalid project requirements" },
-                    401: { description: "Sign in required" }, 403: { description: "Customer role required" },
-                    415: { description: "JSON content is required" }, 429: { description: "Request limit reached" },
-                    502: { description: "Invalid response from the AI advisor" },
-                    503: { description: "Advisor unavailable" }, 504: { description: "Advisor timed out" } }
+                responses: { 200: response("Suggested resources, reasons, warnings and advisory capacity check"),
+                    400: response("Invalid project requirements"),
+                    401: response("Sign in required"), 403: response("Customer role required"),
+                    415: response("JSON content is required"), 429: response("Request limit reached"),
+                    502: response("Invalid response from the AI advisor"),
+                    503: response("Advisor unavailable"), 504: response("Advisor timed out") }
             }
         },
         ...system,
@@ -97,16 +98,10 @@ module.exports = {
         ...instances,
         ...resources,
         "/api/finance/notifications": {
-            get: adminOperation(notifications["/api/notifications"].get, {
-                description:
-                    "Requires an administrator session. Lists the administrator inbox or the explicitly selected recipient inbox."
-            })
+            get: adminOperation(notifications["/api/notifications"].get, response("Requires an administrator session. Lists only the signed-in administrator’s inbox."))
         },
         "/api/finance/notifications/{id}/read": {
-            patch: adminOperation(notifications["/api/notifications/{id}/read"].patch, {
-                description:
-                    "Requires an administrator session. Supply both recipient query parameters to select another inbox."
-            })
+            patch: adminOperation(notifications["/api/notifications/{id}/read"].patch, response("Requires an administrator session. Marks a notification in the signed-in administrator’s inbox as read."))
         }
     },
     components: { schemas, securitySchemes },

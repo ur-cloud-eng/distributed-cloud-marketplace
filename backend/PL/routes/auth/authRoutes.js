@@ -6,6 +6,7 @@ const {
 const { authenticate } = require("../../middleware/access");
 const { register } = require("../../../BLL/auth/registrationService");
 const {
+    disableTwoFactor,
     startTwoFactorEnrollment,
     confirmTwoFactorEnrollment
 } = require("../../../BLL/auth/twoFactorDbService");
@@ -63,7 +64,7 @@ router.post("/verify-email", verifyLimiter, async (req, res) => {
             });
         }
 
-        console.error("Verification error:", error);
+        console.error("Verification error:", error.code || "INTERNAL");
 
         return res.status(500).json({
             message: "Unable to verify email right now"
@@ -85,7 +86,7 @@ router.post("/resend-verification", resendLimiter, async (req, res) => {
         const result = await resendVerification(email);
         return res.json(result);
     } catch (error) {
-        console.error("Resend verification error:", error);
+        console.error("Resend verification error:", error.code || "INTERNAL");
 
         return res.status(500).json({
             message: "Unable to process the request"
@@ -130,6 +131,7 @@ router.post("/login", loginLimiter, async (req, res) => {
             // Password is valid, but 2FA is still required
             req.session.pending2FA = {
                 userId: user.user_id,
+                enrollmentVersion: user.enrollment_version,
                 expiresAt: Date.now() + 5 * 60 * 1000
             };
         } else {
@@ -159,7 +161,7 @@ router.post("/login", loginLimiter, async (req, res) => {
             }
         });
     } catch (error) {
-        console.error("Login error:", error);
+        console.error("Login error:", error.code || "INTERNAL");
 
         return res.status(500).json({
             message: "Unable to log in right now"
@@ -208,7 +210,7 @@ router.post("/login/2fa", twoFactorLimiter, async (req, res) => {
         }
 
         // Verify the code against Google Authenticator TOTP
-        const result = await verifyLoginTwoFactor(pending.userId, code);
+        const result = await verifyLoginTwoFactor(pending.userId, code, pending.enrollmentVersion);
 
         if (!result.valid) {
             pending.attempts = (pending.attempts || 0) + 1;
@@ -248,7 +250,7 @@ router.post("/login/2fa", twoFactorLimiter, async (req, res) => {
             user: req.session.user
         });
     } catch (error) {
-        console.error("2FA login error:", error);
+        console.error("2FA login error:", error.code || "INTERNAL");
 
         return res.status(500).json({
             message: "Unable to complete authentication"
@@ -273,7 +275,7 @@ router.get("/me", authenticate, async (req, res) => {
             user: user
         });
     } catch (error) {
-        console.error("Session lookup error:", error.message);
+        console.error("Session lookup error:", error.code || "INTERNAL");
 
         return res.status(500).json({
             message: "Unable to retrieve account"
@@ -289,7 +291,7 @@ router.post("/logout", (req, res) => {
 
     req.session.destroy((error) => {
         if (error) {
-            console.error("Logout error:", error.message);
+            console.error("Logout error:", error.code || "INTERNAL");
             return res.status(500).json({
                 message: "Unable to log out"
             });
@@ -299,7 +301,7 @@ router.post("/logout", (req, res) => {
             path: "/",
             httpOnly: true,
             sameSite: "lax",
-            secure: process.env.NODE_ENV === "production"
+            secure: req.secure
         });
 
         return res.json({
@@ -316,7 +318,7 @@ router.post("/register", registerLimiter, async (req, res) => {
         return res.status(201).json(result);
     } catch (error) {
         if (error.status) return res.status(error.status).json({ message: error.message });
-        console.error("Registration failed:", error);
+        console.error("Registration failed:", error.code || "INTERNAL");
         return res.status(500).json({ message: "Could not create account" });
     }
 });
@@ -343,7 +345,7 @@ router.post("/2fa/setup", authenticate, enrollLimiter, async (req, res) => {
             )
         )
             return res.status(400).json({ message: error.message });
-        console.error("2FA setup failed:", error.message);
+        console.error("2FA setup failed:", error.code || "INTERNAL");
         return res.status(500).json({ message: "Unable to start 2FA setup" });
     }
 });
@@ -362,8 +364,22 @@ router.post("/2fa/confirm", authenticate, enrollLimiter, async (req, res) => {
             ].includes(error.message)
         )
             return res.status(400).json({ message: error.message });
-        console.error("2FA confirmation failed:", error.message);
+        console.error("2FA confirmation failed:", error.code || "INTERNAL");
         return res.status(500).json({ message: "Unable to confirm 2FA setup" });
+    }
+});
+
+router.post('/2fa/disable', authenticate, enrollLimiter, async (req,res,next) => {
+    try {
+        await disableTwoFactor(req.user.id,req.body?.password,req.body?.code);
+        const user = req.session.user;
+        await new Promise((resolve,reject) => req.session.regenerate(error => error ? reject(error) : resolve()));
+        req.session.user = user;
+        await new Promise((resolve,reject) => req.session.save(error => error ? reject(error) : resolve()));
+        return res.json({enabled:false, message:'Two-factor authentication disabled.'});
+    } catch (error) {
+        if (error.status === 400) return res.status(400).json({message:error.message});
+        next(error);
     }
 });
 

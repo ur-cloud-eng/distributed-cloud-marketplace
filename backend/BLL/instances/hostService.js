@@ -1,3 +1,4 @@
+const {normalizeRegion} = require('../../utils/regions');
 const db = require("../../DAL/dbconn");
 const dal = require("../../DAL/instances/host");
 const { fail, assertId } = require("./instanceUtils");
@@ -16,7 +17,7 @@ async function create(providerId, data) {
         fail(400, "Invalid hosting class.");
     return dal.create(providerId, {
         name: text(data.name, "name"),
-        region: text(data.region, "region", 50),
+        region: normalizeRegion(data.region),
         hostingClass: data.hostingClass,
         totalCpu: capacity(data.totalCpu, "CPU"),
         totalRamGb: capacity(data.totalRamGb, "RAM"),
@@ -51,7 +52,7 @@ async function update(providerId, id, data) {
         )
             fail(409, "Capacity cannot be reduced below active reservations.");
         if (next.status === "inactive" && Number(used.total))
-            fail(409, "Cancel allocated VMs before removing the host.");
+            fail(409, "Cancel all allocated resources before deactivating this host.");
         await dal.update(connection, id, next);
         return { hostId: id, status: next.status };
     });

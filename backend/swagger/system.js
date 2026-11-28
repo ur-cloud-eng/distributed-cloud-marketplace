@@ -1,3 +1,4 @@
+const { response } = require("./common");
 // System endpoints for Swagger UI.
 module.exports = {
     "/api-docs.json": {
@@ -5,7 +6,7 @@ module.exports = {
             tags: ["System"],
             summary: "Get the OpenAPI document",
             security: [],
-            responses: { 200: { description: "OpenAPI document in JSON" } }
+            responses: { 200: response("OpenAPI document in JSON") }
         }
     },
     "/api/health": {
@@ -13,9 +14,7 @@ module.exports = {
             tags: ["System"],
             summary: "Health check",
             responses: {
-                200: {
-                    description: "API health status"
-                }
+                200: response("API health status")
             },
             security: []
         }

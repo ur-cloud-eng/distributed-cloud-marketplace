@@ -1,3 +1,4 @@
+const { response } = require("./common");
 // Real authentication endpoints: browser automatically handles the HTTP-only session cookie.
 const loginBody = {
     required: true,
@@ -15,6 +16,13 @@ const loginBody = {
     }
 };
 module.exports = {
+    "/api/auth/2fa/disable": {post: {
+        tags:["Authentication"], summary:"Disable two-factor authentication with current credentials",
+        requestBody:{required:true,content:{"application/json":{schema:{type:"object",required:["password","code"],
+            properties:{password:{type:"string",format:"password"},code:{type:"string",pattern:"^[0-9]{6}$"}}}}}},
+        responses:{200:response("Enrollment removed and session renewed"),400:response("Invalid credentials or reused code"),
+            401:response("Sign in required"),429:response("Too many attempts")}
+    }},
     "/api/auth/register": {
         post: {
             tags: ["Authentication"],
@@ -66,15 +74,12 @@ module.exports = {
                 }
             },
             responses: {
-                201: {
-                    description:
-                        "Account created; verification email attempted. May report email delivery failure and suggest resending."
-                },
-                400: { description: "Invalid registration fields or password" },
-                409: { description: "Email address already registered" },
-                429: { description: "Too many registrations (5 per 15 minutes)" },
-                503: { description: "Registration email not configured" },
-                500: { description: "Unable to register due to a server error" }
+                201: response("Account created; verification email attempted. May report email delivery failure and suggest resending."),
+                400: response("Invalid registration fields or password"),
+                409: response("Email address already registered"),
+                429: response("Too many registrations (5 per 15 minutes)"),
+                503: response("Registration email not configured"),
+                500: response("Unable to register due to a server error")
             }
         }
     },
@@ -124,9 +129,9 @@ module.exports = {
                         }
                     }
                 },
-                400: { description: "Invalid, expired, or previously used verification token" },
-                429: { description: "Too many verification attempts (10 per 15 minutes)" },
-                500: { description: "Unable to verify email due to a server error" }
+                400: response("Invalid, expired, or previously used verification token"),
+                429: response("Too many verification attempts (10 per 15 minutes)"),
+                500: response("Unable to verify email due to a server error")
             }
         }
     },
@@ -175,9 +180,9 @@ module.exports = {
                         }
                     }
                 },
-                400: { description: "Invalid email request" },
-                429: { description: "Too many resend attempts (5 per 15 minutes)" },
-                500: { description: "Unable to process resend request" }
+                400: response("Invalid email request"),
+                429: response("Too many resend attempts (5 per 15 minutes)"),
+                500: response("Unable to process resend request")
             }
         }
     },
@@ -190,11 +195,11 @@ module.exports = {
             description:
                 "Creates a cookie-based Express session. Swagger in this same browser sends the cookie automatically on subsequent requests. Test accounts must first be seeded locally.",
             responses: {
-                200: { description: "Logged in; session cookie saved by browser" },
-                202: { description: "2FA required; continue with /api/auth/login/2fa" },
-                400: { description: "Invalid request" },
-                401: { description: "Invalid credentials or unverified account" },
-                429: { description: "Too many attempts" }
+                200: response("Logged in; session cookie saved by browser"),
+                202: response("2FA required; continue with /api/auth/login/2fa"),
+                400: response("Invalid request"),
+                401: response("Invalid credentials or unverified account"),
+                429: response("Too many attempts")
             }
         }
     },
@@ -216,10 +221,10 @@ module.exports = {
                 }
             },
             responses: {
-                200: { description: "Authenticated" },
-                400: { description: "Invalid code format" },
-                401: { description: "Invalid code or expired challenge" },
-                429: { description: "Too many attempts" }
+                200: response("Authenticated"),
+                400: response("Invalid code format"),
+                401: response("Invalid code or expired challenge"),
+                429: response("Too many attempts")
             }
         }
     },
@@ -228,8 +233,8 @@ module.exports = {
             tags: ["Authentication"],
             summary: "Show current logged-in user",
             responses: {
-                200: { description: "Authenticated user" },
-                401: { description: "Not logged in" }
+                200: response("Authenticated user"),
+                401: response("Not logged in")
             }
         }
     },
@@ -238,7 +243,7 @@ module.exports = {
             tags: ["Authentication"],
             summary: "Log out and clear session cookie",
             security: [],
-            responses: { 200: { description: "Logged out" } }
+            responses: { 200: response("Logged out") }
         }
     },
 
@@ -247,8 +252,8 @@ module.exports = {
             tags: ["Authentication"],
             summary: "Check whether 2FA is enabled for the logged-in account",
             responses: {
-                200: { description: "Returns { enabled: true/false }" },
-                401: { description: "Login required" }
+                200: response("Returns { enabled: true/false }"),
+                401: response("Login required")
             }
         }
     },
@@ -259,10 +264,10 @@ module.exports = {
             description:
                 "Requires an authenticated, email-verified user. Returns a manualKey and a QR code as a data URL. Keep the secret private. No request body is required.",
             responses: {
-                200: { description: "Returns qrCode and manualKey for Google Authenticator" },
-                400: { description: "Email not verified or 2FA already enabled" },
-                401: { description: "Login required" },
-                500: { description: "Setup failed (check TOTP_ENCRYPTION_KEY and database)" }
+                200: response("Returns qrCode and manualKey for Google Authenticator"),
+                400: response("Email not verified or 2FA already enabled"),
+                401: response("Login required"),
+                500: response("Setup failed (check TOTP_ENCRYPTION_KEY and database)")
             }
         }
     },
@@ -293,9 +298,9 @@ module.exports = {
                 }
             },
             responses: {
-                200: { description: "2FA enabled" },
-                400: { description: "Invalid code or enrollment not found" },
-                401: { description: "Login required" }
+                200: response("2FA enabled"),
+                400: response("Invalid code or enrollment not found"),
+                401: response("Login required")
             }
         }
     }

@@ -1,3 +1,4 @@
+const capacity = require('./capacityService');
 const dal = require("../../DAL/instances/instance");
 const { cancelResource } = require("../../DAL/instances/resourceAllocation");
 const pricing = require("../finance/pricingService");
@@ -84,7 +85,7 @@ async function createInstance(customerId, data) {
             throw error;
         }
     }
-    fail(409, "No compatible host with sufficient capacity.");
+    fail(409, await capacity.explain(subnet.region, data));
 }
 
 async function getInstanceById(vmId, actor) {

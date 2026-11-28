@@ -1,0 +1,25 @@
+<% const path='/api/hosts'+(host?'/'+host.host_id:''); const values=host?{name:host.name,totalCpu:host.total_cpu,totalRamGb:host.total_ram_gb,totalDiskGb:host.total_disk_gb,status:host.status}:{};
+const fields=host?[...hostFields.filter(f=>!['region','hostingClass'].includes(f.name)),{name:'status',label:'Status',options:['available','maintenance','inactive']}]:hostFields; %>
+<div class="two-column">
+    <section class="panel">
+        <h2>Host specifications</h2>
+        <form method="post" action="/form-unavailable" class="record-form" data-path="<%= path %>" data-method="<%= host?'PATCH':'POST' %>" data-return="<%= host?currentPath:base+'/hosts' %>"
+            data-success="Host saved.">
+            <% for(const f of fields){ const opts=f.name==='region'?regions:f.options; %><div class="form-field">
+                <label for="host-<%= f.name %>"><%= f.label %></label><% if(opts){ %><select id="host-<%= f.name %>"
+                    name="<%= f.name %>" required><option value="">Select</option><% for(const o of opts){ %><option
+                        <%= values[f.name]===o?'selected':'' %>><%= o %></option><% } %></select><% }else{ %>
+                <input id="host-<%= f.name %>" name="<%= f.name %>" type="<%= f.type %>" value="<%= values[f.name]??'' %>" required
+                    <%= f.type==='number'?'min=1 step=1 max=2147483647':'maxlength=100' %>><% } %>
+            </div><% } %><button type="submit" class="primary"><%= host?'Save changes':'Register host' %></button>
+            <p role="status" class="form-result"></p>
+        </form>
+    </section>
+    <aside class="panel"><% if(host){ %><h2>Reserved capacity</h2>
+        <p><%= host.region %> · <%= host.hosting_class %> · <%= host.status %></p><%- include('utilization',{host}) %><% if(host.status!=='inactive'){ %><button class="danger"
+            data-action="<%= path %>" data-method="DELETE" data-confirm="Deactivate this host?"
+            data-return="<%= base %>/hosts">Deactivate host</button><% } %><% }else{ %><h2>Capacity</h2>
+        <p>Enter the simulated capacity you want to offer. Customers in this region can reserve capacity in the selected
+            hosting class.</p><% } %>
+    </aside>
+</div>

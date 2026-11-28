@@ -1,3 +1,4 @@
+const { idParameter, integerId, response } = require("./common");
 // Billing endpoints for Swagger UI.
 module.exports = {
     "/api/billing/invoices": {
@@ -10,103 +11,14 @@ module.exports = {
                     in: "query",
                     required: false,
                     description: "Filter invoices by customer",
-                    schema: {
-                        type: "integer",
-                        minimum: 1
-                    }
+                    schema: integerId
                 }
             ],
             responses: {
-                200: {
-                    description: "Invoice list"
-                },
-                400: {
-                    description: "Invalid customer ID"
-                }
+                200: response("Invoice list"),
+                400: response("Invalid customer ID")
             }
-        },
-        post: {
-            tags: ["Billing"],
-            summary: "Generate a simulated invoice (Admin)",
-            requestBody: {
-                required: true,
-                content: {
-                    "application/json": {
-                        schema: {
-                            type: "object",
-                            required: [
-                                "customer_id",
-                                "billing_period_start",
-                                "billing_period_end",
-                                "resources"
-                            ],
-                            properties: {
-                                customer_id: {
-                                    type: "integer",
-                                    minimum: 1
-                                },
-                                billing_period_start: {
-                                    type: "string",
-                                    format: "date",
-                                    example: "2026-10-01"
-                                },
-                                billing_period_end: {
-                                    type: "string",
-                                    format: "date",
-                                    example: "2026-11-01"
-                                },
-                                resources: {
-                                    type: "array",
-                                    minItems: 1,
-                                    items: {
-                                        type: "object",
-                                        required: [
-                                            "resource_type",
-                                            "cloud_class",
-                                            "quantity",
-                                            "provider_id"
-                                        ],
-                                        properties: {
-                                            resource_type: {
-                                                type: "string",
-                                                enum: ["CPU", "RAM", "Storage", "GPU"]
-                                            },
-                                            cloud_class: {
-                                                type: "string",
-                                                enum: ["Economy", "Business", "Critical"]
-                                            },
-                                            provider_id: {
-                                                type: "integer",
-                                                minimum: 1,
-                                                description:
-                                                    "Provider account that owns this usage; automatic usage billing derives it."
-                                            },
-                                            quantity: {
-                                                type: "number",
-                                                minimum: 0,
-                                                exclusiveMinimum: true,
-                                                multipleOf: 0.0001,
-                                                maximum: 9999999999.9999
-                                            }
-                                        }
-                                    }
-                                }
-                            }
-                        }
-                    }
-                }
-            },
-            responses: {
-                201: {
-                    description: "Invoice generated with item prices, subtotal and total. Total equals the sum of the rounded line totals."
-                },
-                400: {
-                    description: "Invalid invoice input"
-                },
-                409: {
-                    description: "The period has no payable amount, overlaps an existing invoice, or requires an unavailable pricing rule"
-                }
-            }
+
         }
     },
     "/api/billing/invoices/{id}": {
@@ -114,26 +26,12 @@ module.exports = {
             tags: ["Billing"],
             summary: "Get invoice details and items (Admin)",
             parameters: [
-                {
-                    name: "id",
-                    in: "path",
-                    required: true,
-                    schema: {
-                        type: "integer",
-                        minimum: 1
-                    }
-                }
+                idParameter
             ],
             responses: {
-                200: {
-                    description: "Invoice details"
-                },
-                400: {
-                    description: "Invalid invoice ID"
-                },
-                404: {
-                    description: "Invoice not found"
-                }
+                200: response("Invoice details"),
+                400: response("Invalid invoice ID"),
+                404: response("Invoice not found")
             }
         }
     },
@@ -144,13 +42,13 @@ module.exports = {
             description:
                 "Retains the invoice and its line items. Paid and cancelled invoices cannot be cancelled.",
             parameters: [
-                { name: "id", in: "path", required: true, schema: { type: "integer", minimum: 1 } }
+                idParameter
             ],
             responses: {
-                200: { description: "Invoice cancelled" },
-                400: { description: "Invalid ID" },
-                404: { description: "Invoice not found" },
-                409: { description: "Invoice not eligible for cancellation" }
+                200: response("Invoice cancelled"),
+                400: response("Invalid ID"),
+                404: response("Invoice not found"),
+                409: response("Invoice not eligible for cancellation")
             }
         }
     },
@@ -168,10 +66,7 @@ module.exports = {
                             type: "object",
                             required: ["customer_id", "billing_period_start", "billing_period_end"],
                             properties: {
-                                customer_id: {
-                                    type: "integer",
-                                    minimum: 1
-                                },
+                                customer_id: integerId,
                                 billing_period_start: {
                                     type: "string",
                                     format: "date",
@@ -192,24 +87,12 @@ module.exports = {
                 }
             },
             responses: {
-                200: {
-                    description: "Preview with line items, subtotal, total, period_complete and usage_counted_until. No records are saved."
-                },
-                201: {
-                    description: "Invoice generated with item prices, subtotal and total. Total equals the sum of the rounded line totals."
-                },
-                400: {
-                    description: "Invalid invoice input"
-                },
-                401: {
-                    description: "Not logged in"
-                },
-                403: {
-                    description: "Your role may not use this endpoint"
-                },
-                409: {
-                    description: "Period not finished, invoice already exists, no payable amount, or required metering or pricing is unavailable"
-                }
+                200: response("Preview with line items, subtotal, total, period_complete and usage_counted_until. No records are saved."),
+                201: response("Invoice generated with item prices, subtotal and total. Total equals the sum of the rounded line totals."),
+                400: response("Invalid invoice input"),
+                401: response("Not logged in"),
+                403: response("Your role may not use this endpoint"),
+                409: response("Period not finished, invoice already exists, no payable amount, or required metering or pricing is unavailable")
             }
         }
     }

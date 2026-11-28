@@ -9,6 +9,8 @@ async function startInstance(vmId, actor) {
         )
             fail(409, "Only a stopped instance can be started.");
 
+        if (instance.host_status !== 'available') fail(409, 'This host is unavailable. Start the VM after service resumes.');
+
         if (await dal.openUsageCount(connection, instance.resource_id))
             fail(409, "An active usage period already exists.");
 

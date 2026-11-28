@@ -1,8 +1,9 @@
 const { withTransaction } = require("../../DAL/dbconn");
 const repository = require("../../DAL/finance/invoice");
 const { HttpError, sumMoney, priceQuantity } = require("../../utils/util");
+const { validQuantity, validRate } = require("./billingValidation");
 const { bad, makeRef } = require("../../utils/helpers");
-const { MAX_MONEY, MAX_QUANTITY } = require("../../utils/constants");
+const { MAX_MONEY } = require("../../utils/constants");
 const { notify } = require("./notificationService");
 
 // Price items from pricing_rules (one query for all items)
@@ -18,19 +19,14 @@ async function priceItems(db, items) {
         const quantity = Number(item.quantity);
 
         // Fractional quantities are valid (usage billing produces them)
-        if (
-            !Number.isFinite(quantity) ||
-            quantity <= 0 ||
-            quantity > MAX_QUANTITY ||
-            Number(quantity.toFixed(4)) !== quantity
-        )
+        if (!validQuantity(quantity, false))
             throw bad(
                 "Quantity must be positive, fit DECIMAL(14,4), and have at most four decimal places."
             );
 
         const unitPrice = prices.get(`${item.resource_type}|${item.cloud_class}`);
 
-        if (unitPrice === undefined || !Number.isFinite(unitPrice) || unitPrice < 0)
+        if (!validRate(unitPrice))
             throw new HttpError(409, {
                 error:
                     unitPrice === undefined
@@ -160,8 +156,6 @@ module.exports = {
     cancelInvoice,
     priceItems,
     createInvoiceRecord,
-    createInvoice: (input) =>
-        withTransaction((connection) => createInvoiceRecord(connection, input)),
     listInvoices: repository.listInvoices,
     getInvoice
 };

@@ -1,3 +1,4 @@
+const { idParameter, integerId, response } = require("./common");
 // Customer endpoints for Swagger UI.
 module.exports = {
     "/api/customers/me/invoices": {
@@ -5,15 +6,9 @@ module.exports = {
             tags: ["Customer"],
             summary: "My invoices (Customer)",
             responses: {
-                200: {
-                    description: "Invoices of the logged-in customer"
-                },
-                401: {
-                    description: "Not logged in"
-                },
-                403: {
-                    description: "Your role may not use this endpoint"
-                }
+                200: response("Invoices of the logged-in customer"),
+                401: response("Not logged in"),
+                403: response("Your role may not use this endpoint")
             }
         }
     },
@@ -22,29 +17,13 @@ module.exports = {
             tags: ["Customer"],
             summary: "One of my invoices with line items (Customer)",
             parameters: [
-                {
-                    name: "id",
-                    in: "path",
-                    required: true,
-                    schema: {
-                        type: "integer",
-                        minimum: 1
-                    }
-                }
+                idParameter
             ],
             responses: {
-                200: {
-                    description: "Invoice and items"
-                },
-                401: {
-                    description: "Not logged in"
-                },
-                403: {
-                    description: "Your role may not use this endpoint"
-                },
-                404: {
-                    description: "Not found (or not yours)"
-                }
+                200: response("Invoice and items"),
+                401: response("Not logged in"),
+                403: response("Your role may not use this endpoint"),
+                404: response("Not found (or not yours)")
             }
         }
     },
@@ -53,15 +32,9 @@ module.exports = {
             tags: ["Customer"],
             summary: "My payments (Customer)",
             responses: {
-                200: {
-                    description: "Payments for my invoices"
-                },
-                401: {
-                    description: "Not logged in"
-                },
-                403: {
-                    description: "Your role may not use this endpoint"
-                }
+                200: response("Payments for my invoices"),
+                401: response("Not logged in"),
+                403: response("Your role may not use this endpoint")
             }
         },
         post: {
@@ -76,16 +49,16 @@ module.exports = {
                         schema: {
                             type: "object",
                             required: ["invoice_id"],
-                            properties: { invoice_id: { type: "integer", minimum: 1 } }
+                            properties: { invoice_id: integerId }
                         }
                     }
                 }
             },
             responses: {
-                201: { description: "One simulated payment succeeded. Returns amount, payment reference, commission rate, and provider earnings." },
-                400: { description: "Invalid invoice ID, a nonpositive total, or missing provider attribution" },
-                404: { description: "Invoice not found for this customer" },
-                409: { description: "Invoice already paid or cancelled" }
+                201: response("One simulated payment succeeded. Returns amount, payment reference, commission rate, and provider earnings."),
+                400: response("Invalid invoice ID, a nonpositive total, or missing provider attribution"),
+                404: response("Invoice not found for this customer"),
+                409: response("Invoice already paid or cancelled")
             }
         }
     }

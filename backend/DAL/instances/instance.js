@@ -97,7 +97,7 @@ async function getInstanceForUpdate(connection, vmId, customerId, isAdmin = fals
                vm.vcpu, vm.ram_gb, vm.disk_gb, vm.host_id,
                r.resource_id, r.customer_user_id,
                r.status AS resource_status,
-               h.provider_user_id AS provider_id
+               h.status AS host_status, h.provider_user_id AS provider_id
         FROM ResourceRegistry r
         JOIN VirtualMachines vm ON vm.vm_id = r.vm_id
         JOIN ProviderHosts h ON h.host_id = vm.host_id

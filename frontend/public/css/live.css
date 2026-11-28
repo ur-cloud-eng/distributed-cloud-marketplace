@@ -15,3 +15,21 @@
   .site-grid { grid-template-columns: 1fr; }
   .live-nav { row-gap: 10px; }
 }
+
+[hidden]{display:none!important}
+.workspace{display:grid;grid-template-columns:194px minmax(0,1fr);min-height:calc(100vh - 58px)}
+.side-nav{border-right:1px solid var(--border);padding:24px 12px;display:flex;flex-direction:column;gap:4px}
+.side-nav a{padding:9px 14px;border-radius:6px;color:var(--secondary);font-weight:500}
+.side-nav a:hover,.side-nav a[aria-current]{background:var(--surface);color:var(--text);text-decoration:none}
+.side-nav a[aria-current]{box-shadow:inset 3px 0 var(--accent)}
+.live-navbar #logout{margin-left:auto}.live-page{min-width:0;max-width:1500px;width:100%;margin:0 auto}
+.breadcrumb{font-size:12px;color:var(--muted)}.button:hover{text-decoration:none}
+.metrics,.capacity-grid,.host-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(195px,100%),1fr));gap:14px;margin:18px 0}
+.metrics span,.utilization small{color:var(--secondary)}.metrics strong{display:block;font-size:26px;line-height:1.4;margin-top:8px}
+.utilization{margin:14px 0}.utilization label{display:flex;flex-wrap:wrap;justify-content:space-between;gap:4px;font-size:12px}
+.utilization progress{width:100%;height:8px;accent-color:var(--accent)}.host-grid .status{float:right}
+#security details,#security button,.record-form,.form-result:not(:empty){margin-top:12px}
+#setup-key img{display:block;max-width:180px}.form-field input,.form-field select{display:block;width:100%}
+#portal-result:not(:empty){padding:12px;border:1px solid var(--border);margin:12px 0;border-radius:6px}
+@media(max-width:900px){.workspace{display:block}.side-nav{flex-direction:row;flex-wrap:wrap;padding:8px 16px;border:0;border-bottom:1px solid var(--border)}.side-nav a{padding:6px 9px}.two-column{grid-template-columns:1fr}.side-nav a[aria-current]{box-shadow:inset 0 -2px var(--accent)}}
+@media(max-width:600px){.filters>*{width:100%;flex:auto}.catalog-section,.catalog-grid{grid-template-columns:1fr}.table-frame{max-width:100%}.page{padding:20px 16px}.page .panel{min-width:0}.portal-label{max-width:none}.auth-main{margin-top:16px}}

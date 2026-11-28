@@ -1,0 +1,51 @@
+<p class="muted">Payments and invoices are simulated. All amounts are in US dollars.</p>
+<section>
+    <h2>Invoices</h2><% if(!invoices.length){ %><p class="panel muted">No invoices issued yet.</p><% }else{ %><div class="table-frame">
+        <table>
+            <thead>
+                <tr>
+                    <th>Invoice</th>
+                    <th>Period</th>
+                    <th>Total (USD)</th>
+                    <th>Status</th>
+                </tr>
+            </thead>
+            <tbody><% for(const i of invoices){ %><tr>
+                    <td><a href="<%= currentPath.replace(/\/$/, '') %>/invoices/<%= i.id %>"><%= i.invoice_number %></a></td>
+                    <td><%= i.period_start %> – <%= i.period_end %></td>
+                    <td><%= Number(i.total).toFixed(2) %></td>
+                    <td><%= i.status %></td>
+                </tr><% } %></tbody>
+        </table>
+    </div><% } %>
+</section>
+<section>
+    <h2>Payments</h2><%- include('ledger',{rows:payments,columns:[['payment_reference','Reference'],['invoice_number','Invoice'],['amount','Amount (USD)'],['status','Status']],empty:'No payments recorded.'}) %>
+</section>
+<% if(role==='customer'){ %><section>
+    <h2>Current monthly rates</h2><%- include('rates') %>
+</section>
+<section class="panel">
+    <h2>Estimate costs</h2><%- include('form',{form:estimate}) %>
+</section><% }else{ %>
+<section class="panel">
+    <h2>Usage-based invoice</h2>
+    <form method="post" action="/form-unavailable" class="record-form" data-path="/api/billing/usage-invoices" data-return="<%= currentPath %>"
+        data-success="Invoice generated.">
+        <div class="live-fields">
+            <label>Customer<select data-number name="customer_id" required><option value="">Select
+                        customer</option><% for(const c of customers){ %><option value="<%= c.id %>"><%= c.first_name %> <%= c.last_name %> ·
+                        <%= c.email %></option><% } %></select>
+            </label>
+            <label>Start date
+                <input type="date" name="billing_period_start" required>
+            </label>
+            <label>End date (exclusive)
+                <input type="date" name="billing_period_end" required>
+            </label>
+        </div>
+        <button type="submit" data-preview="true">Preview usage</button>
+        <button type="submit" data-preview="false">Generate invoice</button>
+        <p role="status" class="form-result"></p>
+    </form>
+</section><%- include('provider-totals') %><% } %>

@@ -1,0 +1,3 @@
+<section>
+    <h2>Virtual machines</h2><%- include('ledger',{rows:machines,columns:[['name','Name'],['email','Customer'],['group_name','Group'],['region','Region'],['hosting_class','Class'],['status','Status'],['vcpu','vCPU'],['ram_gb','RAM (GB)'],['disk_gb','Disk (GB)'],['hourly_price','Hourly estimate ($)']],empty:'No active virtual machine rentals.'}) %>
+</section>

@@ -2,6 +2,7 @@ const { withReadSnapshot, withTransaction } = require("../../DAL/dbconn");
 const repository = require("../../DAL/finance/usageBilling");
 
 const { HttpError, sumMoney } = require("../../utils/util");
+const { validateBillingHours } = require("./billingValidation");
 const { priceItems, createInvoiceRecord } = require("./invoiceService");
 
 const { HOURS_PER_MONTH } = require("../../utils/constants");
@@ -9,8 +10,7 @@ const round4 = (value) => Math.round((value + Number.EPSILON) * 10000) / 10000;
 
 // Calculate billable resource usage
 async function buildUsageItems(db, customerId, periodStart, periodEnd) {
-    if (!Number.isFinite(HOURS_PER_MONTH) || HOURS_PER_MONTH <= 0)
-        throw new HttpError(500, { error: "Invalid billing hours per month." });
+    validateBillingHours();
 
     const start = `${periodStart} 00:00:00`;
     const end = `${periodEnd} 00:00:00`;

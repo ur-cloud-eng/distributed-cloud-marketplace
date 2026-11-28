@@ -5,17 +5,11 @@ const { bad, notFound } = require("../../../utils/helpers");
 const notifications = require("../../../BLL/finance/notificationService");
 
 const router = express.Router();
-const RECIPIENTS = ["Customer", "Provider", "Admin"];
-
-// Admins may explicitly select a recipient. The default is their own inbox.
+// Notification access is always limited to the signed-in user's inbox.
 function scope(req) {
-    const { recipient_type: type, recipient_id: rawId } = req.query;
-    if (req.user.role !== "Admin" || (type === undefined && rawId === undefined))
-        return { type: req.user.role, id: req.user.id };
-
-    const id = positiveInteger(rawId);
-    if (!RECIPIENTS.includes(type) || !id) throw bad("Invalid recipient type or ID.");
-    return { type, id };
+    if (req.query.recipient_type !== undefined || req.query.recipient_id !== undefined)
+        throw bad("Notifications can only be accessed from your own inbox.");
+    return { type: req.user.role, id: req.user.id };
 }
 
 router.get(
