@@ -110,6 +110,26 @@ function validateRecommendation(proposal) {
     return true;
 }
 
+function validateAdvisorResponse(proposal) {
+    if (proposal?.status === "recommendation") {
+        return validateRecommendation(proposal);
+    }
+
+    if (!proposal ||
+        !["unrelated", "clarification"].includes(proposal.status) ||
+        typeof proposal.summary !== "string" ||
+        !proposal.summary.trim() ||
+        proposal.summary.length > 4000 ||
+        !Array.isArray(proposal.resources) ||
+        proposal.resources.length !== 0 ||
+        !Array.isArray(proposal.warnings) ||
+        proposal.warnings.length !== 0) {
+        throw new Error("Invalid advisor response.");
+    }
+
+    return true;
+}
+
 function findResourceGroup(resource, byId) {
     let parent = resource;
     while (parent.type !== "Resource Group") {
@@ -120,4 +140,4 @@ function findResourceGroup(resource, byId) {
     return parent;
 }
 
-module.exports = { validateRecommendation, dependencyRules, findResourceGroup };
+module.exports = { validateRecommendation, validateAdvisorResponse, dependencyRules, findResourceGroup };

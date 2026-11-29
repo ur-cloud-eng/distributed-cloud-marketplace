@@ -77,6 +77,15 @@ function showError(target, error) {
     target.textContent = error.message;
 }
 function showPlan(output, plan) {
+    if (plan.status === "unrelated" || plan.status === "clarification") {
+        output.replaceChildren(el("p", plan.summary));
+        return;
+    }
+
+    if (plan.status !== "recommendation") {
+        throw new Error("Invalid AI advisor response.");
+    }
+
     output.replaceChildren(el("h2", "Recommendation"), el("p", plan.summary));
     const names = new Map(plan.resources.map((r) => [r.id, r.name]));
     for (const resource of plan.resources) {

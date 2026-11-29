@@ -21,7 +21,7 @@
                         <% } %>
                     </select>
                 <% } else if (f.type === 'textarea') { %>
-                    <textarea name="<%= f.name %>" rows="5" minlength="10" maxlength="4000" required></textarea>
+                    <textarea name="<%= f.name %>" rows="5" <% if (!form.path.includes('/ai/')) { %>minlength="10"<% } %> maxlength="4000" required></textarea>
                 <% } else { %>
                     <input
                         name="<%= f.name %>"
