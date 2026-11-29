@@ -1,0 +1,13 @@
+<section>
+    <h2>Provider earnings</h2>
+    <%- include('ledger-table', {
+        rows: providers,
+        columns: [
+            ['provider_email', 'Provider'],
+            ['gross_earnings', 'Gross (USD)'],
+            ['platform_commission', 'Commission (USD)'],
+            ['net_earnings', 'Net (USD)']
+        ],
+        empty: 'No earnings recorded.'
+    }) %>
+</section>

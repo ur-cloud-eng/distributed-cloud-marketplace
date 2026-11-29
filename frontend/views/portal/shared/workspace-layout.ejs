@@ -1,0 +1,53 @@
+<%- include('../../partials/page-head') %>
+<header class="navbar live-navbar">
+    <a class="brand" href="<%= base %>">CortexOps</a>
+    <span class="portal-label"><%= role %> portal</span>
+    <details class="notification-bell" id="notification-bell">
+        <summary aria-label="Notifications" title="Notifications">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="#facc15" stroke="#854d0e"
+                stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <path d="M18 8a6 6 0 0 0-12 0c0 7-3 7-3 9h18c0-2-3-2-3-9Z"/>
+                <path d="M10 20a2 2 0 0 0 4 0"/>
+            </svg>
+            <span class="notification-count" hidden></span>
+        </summary>
+        <section class="notification-dropdown" aria-label="Recent notifications">
+            <h2>Notifications</h2>
+            <p role="status" class="notification-status"></p>
+            <ul class="notification-list"></ul>
+            <a class="notification-all" href="<%= base %>/notifications">View all notifications</a>
+        </section>
+    </details>
+    <button type="button" id="logout">Sign out</button>
+</header>
+<div class="workspace" data-session-context="<%= sessionContext %>">
+    <nav class="side-nav" aria-label="Workspace">
+        <% for (const [label, suffix] of navigation) { %>
+            <a
+                href="<%= base + suffix %>"
+                <%= suffix === '/' + key || (!suffix && key === 'overview') ? 'aria-current=page' : '' %>
+            ><%= label %></a>
+        <% } %>
+    </nav>
+    <main class="page live-page" id="main">
+        <div class="page-heading">
+            <div>
+                <% if (key !== 'overview') { %>
+                    <a class="breadcrumb" href="<%= base %>">Workspace</a>
+                <% } %>
+                <h1><%= title %></h1>
+            </div>
+            <% if (view === 'customer/resource-list') { %>
+                <a class="button primary" href="<%= base %>/resources/create">Create resource</a>
+            <% } else if (view === 'provider/host-list') { %>
+                <a class="button primary" href="<%= base %>/hosts/new">Add host</a>
+            <% } %>
+        </div>
+        <p id="portal-result" role="status"></p>
+        <%- include('../' + view) %>
+    </main>
+</div>
+<script src="/assets/js/portal-workspace.js" defer></script>
+<script src="/assets/js/notification-bell.js" defer></script>
+</body>
+</html>

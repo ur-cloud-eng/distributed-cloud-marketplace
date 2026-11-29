@@ -1,0 +1,73 @@
+<section class="pagehero">
+    <div class="wrap">
+        <div class="eyebrow">Resource catalog</div>
+        <h1>Cloud services, connected.</h1>
+        <p>Explore all eleven services and build a complete simulated cloud environment.</p>
+    </div>
+</section>
+<section class="section">
+    <div class="wrap">
+        <h2>Explore the catalog</h2>
+        <input
+            aria-label="Search services"
+            class="search"
+            id="search"
+            placeholder="Search virtual machines, databases, storage…"
+            type="search"
+        />
+        <div class="filters">
+            <button aria-pressed="true" class="filter active" data-cat="All">All</button>
+            <button aria-pressed="false" class="filter" data-cat="Compute">Compute</button>
+            <button aria-pressed="false" class="filter" data-cat="Networking">Networking</button>
+            <button aria-pressed="false" class="filter" data-cat="Storage">Storage</button>
+            <button aria-pressed="false" class="filter" data-cat="Databases">Databases</button>
+            <button aria-pressed="false" class="filter" data-cat="Applications">Applications</button>
+            <button aria-pressed="false" class="filter" data-cat="Organization">Organization</button>
+        </div>
+        <p aria-live="polite" class="muted" id="count">11 services available</p>
+        <div class="grid" id="services">
+            <%
+            const serviceIcons = {
+                "Virtual Machine":
+                    '<div class="ico"><svg aria-hidden="true" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.65" viewBox="0 0 24 24"><rect height="8" rx="2" width="18" x="3" y="3"></rect><rect height="8" rx="2" width="18" x="3" y="13"></rect><path d="M7 7h.01M7 17h.01M12 7h5M12 17h5"></path></svg></div>',
+                "Web App":
+                    '<div class="ico"><svg aria-hidden="true" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.65" viewBox="0 0 24 24"><rect height="18" rx="2" width="18" x="3" y="3"></rect><path d="M3 8h18m-8 4 3 3-3 3m-2-6-3 3 3 3"></path></svg></div>',
+                "Resource Group":
+                    '<div class="ico"><svg aria-hidden="true" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.65" viewBox="0 0 24 24"><path d="M3 7V4h7l3 3h8v13H3z"></path></svg></div>',
+                "Virtual Network":
+                    '<div class="ico"><svg aria-hidden="true" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.65" viewBox="0 0 24 24"><rect height="6" rx="1" width="6" x="9" y="2"></rect><rect height="6" rx="1" width="6" x="2" y="16"></rect><rect height="6" rx="1" width="6" x="16" y="16"></rect><path d="M12 8v4H5v4m7-4h7v4"></path></svg></div>',
+                Subnet: '<div class="ico"><svg aria-hidden="true" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.65" viewBox="0 0 24 24"><rect height="18" rx="2" width="18" x="3" y="3"></rect><path d="M3 12h18M12 3v18"></path></svg></div>',
+                "Load Balancer":
+                    '<div class="ico"><svg aria-hidden="true" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.65" viewBox="0 0 24 24"><path d="M12 3v6M5 15V9h14v6M12 9v6"></path><rect height="6" rx="1" width="6" x="2" y="15"></rect><rect height="6" rx="1" width="6" x="9" y="15"></rect><rect height="6" rx="1" width="6" x="16" y="15"></rect></svg></div>',
+                "Blob Storage":
+                    '<div class="ico"><svg aria-hidden="true" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.65" viewBox="0 0 24 24"><rect height="18" rx="3" width="18" x="3" y="3"></rect><path d="M3 9h18M7 6h.01M7 15h10"></path></svg></div>',
+                "File Storage":
+                    '<div class="ico"><svg aria-hidden="true" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.65" viewBox="0 0 24 24"><rect height="18" rx="3" width="18" x="3" y="3"></rect><path d="M3 9h18M7 6h.01M7 15h10"></path></svg></div>',
+                "Managed SQL Server":
+                    '<div class="ico"><svg aria-hidden="true" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.65" viewBox="0 0 24 24"><ellipse cx="12" cy="5" rx="8" ry="3"></ellipse><path d="M4 5v14c0 4 16 4 16 0V5M4 12c0 4 16 4 16 0"></path></svg></div>',
+                "Managed PostgreSQL":
+                    '<div class="ico"><svg aria-hidden="true" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.65" viewBox="0 0 24 24"><ellipse cx="12" cy="5" rx="8" ry="3"></ellipse><path d="M4 5v14c0 4 16 4 16 0V5M4 12c0 4 16 4 16 0"></path></svg></div>',
+                "Managed MySQL":
+                    '<div class="ico"><svg aria-hidden="true" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.65" viewBox="0 0 24 24"><ellipse cx="12" cy="5" rx="8" ry="3"></ellipse><path d="M4 5v14c0 4 16 4 16 0V5M4 12c0 4 16 4 16 0"></path></svg></div>'
+            };
+            %>
+            <% for (const resource of resourceTypes) { %>
+                <article class="tile" data-category="<%= resource.category %>">
+                    <%- serviceIcons[resource.label] || '' %>
+                    <div class="category"><%= resource.category %></div>
+                    <h3><%= resource.label %></h3>
+                    <p><%= resource.description %></p>
+                </article>
+            <% } %>
+        </div>
+    </div>
+</section>
+<section class="section tint">
+    <div class="wrap section-head">
+        <div>
+            <h2>Not sure where to begin?</h2>
+            <p>Use the architecture advisor to identify resources suited to your requirements.</p>
+        </div>
+        <a class="btn primary" href="/login">Open architecture advisor →</a>
+    </div>
+</section>

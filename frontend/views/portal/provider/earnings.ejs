@@ -1,0 +1,26 @@
+<div class="metrics">
+    <% for (const [k, label] of [
+        ['gross_earnings', 'Gross earnings'],
+        ['platform_commission', 'Platform commission'],
+        ['net_earnings', 'Net earnings']
+    ]) { %>
+        <div class="panel">
+            <span><%= label %></span>
+            <strong>$<%= Number(summary[k]).toFixed(2) %></strong>
+        </div>
+    <% } %>
+</div>
+<section>
+    <h2>Payment history</h2>
+    <%- include('../../partials/ledger-table', {
+        rows: lines,
+        columns: [
+            ['payment_reference', 'Payment'],
+            ['gross_amount', 'Gross (USD)'],
+            ['commission_amount', 'Commission (USD)'],
+            ['net_amount', 'Net (USD)'],
+            ['created_at', 'Recorded (UTC)']
+        ],
+        empty: 'No payments credited yet.'
+    }) %>
+</section>

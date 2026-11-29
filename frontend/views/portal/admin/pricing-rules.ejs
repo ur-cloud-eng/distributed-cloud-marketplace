@@ -1,0 +1,43 @@
+<section>
+    <h2>Active monthly rates</h2>
+    <div class="host-grid">
+        <% for (const rate of rates) { %>
+            <article class="panel">
+                <h3><%= rate.resource_type %> · <%= rate.cloud_class %></h3>
+                <form
+                    method="post"
+                    action="/form-unavailable"
+                    class="record-form"
+                    data-path="/api/pricing/<%= rate.id %>"
+                    data-method="PUT"
+                    data-return="<%= currentPath %>"
+                    data-success="Rate updated."
+                >
+                    <label>
+                        Unit price (USD)
+                        <input
+                            type="number"
+                            name="unit_price"
+                            min="0"
+                            step="0.01"
+                            max="99999999.99"
+                            required
+                            value="<%= rate.unit_price %>"
+                        >
+                    </label>
+                    <button type="submit">Save</button>
+                    <p role="status" class="form-result"></p>
+                </form>
+                <button
+                    data-action="/api/pricing/<%= rate.id %>"
+                    data-method="DELETE"
+                    data-confirm="Retire this rate?"
+                >Retire rate</button>
+            </article>
+        <% } %>
+    </div>
+</section>
+<section class="panel">
+    <h2>Add a pricing rule</h2>
+    <%- include('../../partials/api-form', { form: { ...form, returnTo: currentPath } }) %>
+</section>

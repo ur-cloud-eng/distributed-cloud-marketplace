@@ -1,0 +1,24 @@
+<% if (rows.length) { %>
+    <div class="table-frame">
+        <table>
+            <thead>
+                <tr>
+                    <% for (const [, label] of columns) { %>
+                        <th><%= label %></th>
+                    <% } %>
+                </tr>
+            </thead>
+            <tbody>
+                <% for (const record of rows) { %>
+                    <tr>
+                        <% for (const [field, label] of columns) { %>
+                            <td><%= label.includes('USD') ? Number(record[field]).toFixed(2) : record[field] %></td>
+                        <% } %>
+                    </tr>
+                <% } %>
+            </tbody>
+        </table>
+    </div>
+<% } else { %>
+    <p class="panel muted"><%= empty %></p>
+<% } %>

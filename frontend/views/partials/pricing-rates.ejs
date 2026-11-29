@@ -1,0 +1,9 @@
+<%- include('ledger-table', {
+    rows: rates,
+    columns: [
+        ['resource_type', 'Resource'],
+        ['cloud_class', 'Hosting class'],
+        ['unit_price', 'Unit price (USD)']
+    ],
+    empty: 'No active pricing rules.'
+}) %>

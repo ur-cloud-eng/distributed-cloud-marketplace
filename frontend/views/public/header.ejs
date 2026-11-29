@@ -1,0 +1,39 @@
+<header class="site-header">
+    <div class="wrap nav">
+        <a class="brand" href="/">
+            <img alt="" height="36" src="/assets/images/cortexops-logo.svg" width="36"/>
+            CortexOps
+        </a>
+        <nav aria-label="Main navigation" class="links">
+            <a
+                href="/"
+                class="<%= url === '/' ? 'active' : '' %>"
+                <%- url === '/' ? 'aria-current="page"' : '' %>
+            >Home</a>
+            <a
+                href="/services"
+                class="<%= url === '/services' ? 'active' : '' %>"
+                <%- url === '/services' ? 'aria-current="page"' : '' %>
+            >Services</a>
+            <a
+                href="/pricing"
+                class="<%= url === '/pricing' ? 'active' : '' %>"
+                <%- url === '/pricing' ? 'aria-current="page"' : '' %>
+            >Pricing</a>
+            <a
+                href="/about"
+                class="<%= url === '/about' ? 'active' : '' %>"
+                <%- url === '/about' ? 'aria-current="page"' : '' %>
+            >About</a>
+            <a
+                href="/contact"
+                class="<%= url === '/contact' ? 'active' : '' %>"
+                <%- url === '/contact' ? 'aria-current="page"' : '' %>
+            >Contact</a>
+        </nav>
+        <div class="actions">
+            <a class="btn primary small" href="/login">Sign in</a>
+            <a class="btn small" href="/register">Get started</a>
+        </div>
+    </div>
+</header>

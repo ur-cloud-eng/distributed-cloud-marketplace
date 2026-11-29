@@ -1,7 +1,8 @@
 .git
-**/node_modules
-**/.env
-**/.env.*
-**/*.pem
-**/*.key
-database/
+.env
+.env.*
+!.env.example
+node_modules
+npm-debug.log*
+*.zip
+README.md

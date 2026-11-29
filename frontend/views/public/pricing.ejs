@@ -1,0 +1,119 @@
+<section class="pagehero">
+    <div class="wrap">
+        <div class="eyebrow">Hosting classes &amp; resource pricing</div>
+        <h1>Pay for the resources you use.</h1>
+        <p>Choose your hosting class, configure your resources and estimate your costs. No fixed subscriptions.</p>
+    </div>
+</section>
+<% const classes = ["Economy", "Business", "Critical"]; %>
+<%
+const units = [
+    ["CPU", "CPU / vCPU"],
+    ["RAM", "RAM / GB"],
+    ["Storage", "Storage / GB"],
+    ["GPU", "GPU / unit"]
+];
+%>
+<section class="section">
+    <div class="wrap">
+        <div class="grid" style="margin-top:0">
+            <% for (const name of classes) { %>
+                <article class="tile plan <%= name === 'Business' ? 'featured' : '' %>">
+                    <span class="tag">Hosting class</span>
+                    <h2><%= name %></h2>
+                    <p>Resource rates for the <%= name %> hosting class.</p>
+                    <div class="price">Pay for usage</div>
+                    <p class="rate-label">USD per unit / month</p>
+                    <dl class="plan-rates">
+                        <% for (const [type, label] of units) { %>
+                            <div>
+                                <dt><%= label %></dt>
+                                <dd data-rate-class="<%= name %>" data-rate-type="<%= type %>">—</dd>
+                            </div>
+                        <% } %>
+                    </dl>
+                </article>
+            <% } %>
+        </div>
+        <p id="rate-status" class="notice" role="status">Loading current resource rates...</p>
+    </div>
+</section>
+<section class="section">
+    <div class="wrap">
+        <div class="eyebrow">Pricing calculator</div>
+        <h2>Estimate your resource cost.</h2>
+        <p>Choose quantities to calculate a full-month and hourly estimate using current rates.</p>
+        <div class="tile">
+            <form id="public-estimate" action="/form-unavailable" method="post">
+                <div class="estimate-grid">
+                    <label>
+                        Hosting class
+                        <select name="cloud_class">
+                            <% for (const name of classes) { %>
+                                <option <%= name === 'Business' ? 'selected' : '' %>><%= name %></option>
+                            <% } %>
+                        </select>
+                    </label>
+                    <label>
+                        CPU cores
+                        <input
+                            name="cpu_cores"
+                            type="number"
+                            min="0"
+                            max="9999999999.9999"
+                            step="0.0001"
+                            value="2"
+                            required
+                        >
+                    </label>
+                    <label>
+                        RAM (GB)
+                        <input
+                            name="ram_gb"
+                            type="number"
+                            min="0"
+                            max="9999999999.9999"
+                            step="0.0001"
+                            value="4"
+                            required
+                        >
+                    </label>
+                    <label>
+                        Storage (GB)
+                        <input
+                            name="storage_gb"
+                            type="number"
+                            min="0"
+                            max="9999999999.9999"
+                            step="0.0001"
+                            value="50"
+                            required
+                        >
+                    </label>
+                    <label>
+                        GPU units
+                        <input
+                            name="gpu_units"
+                            type="number"
+                            min="0"
+                            max="9999999999.9999"
+                            step="0.0001"
+                            value="0"
+                            required
+                        >
+                    </label>
+                </div>
+                <button class="btn primary" type="submit">Calculate estimate</button>
+            </form>
+            <div class="estimate-result" aria-live="polite">
+                <p id="estimate-status">Calculate to view your estimate.</p>
+                <div id="estimate-values" hidden>
+                    <div class="example-price" id="monthly-price"></div>
+                    <p id="hourly-price"></p>
+                </div>
+            </div>
+        </div>
+        <p class="rate-label" style="margin-top:18px">Estimates are not fixed subscriptions or invoices. Invoices use actual metered usage and active rates at invoice generation.</p>
+        <a class="btn" href="/login">Configure resources in your account →</a>
+    </div>
+</section>

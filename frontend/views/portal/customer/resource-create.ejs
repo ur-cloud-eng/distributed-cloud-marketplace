@@ -1,0 +1,108 @@
+<%
+const form = type.form,
+    vm = type.kind === "VIRTUAL_MACHINE";
+const lists = {
+    groupId: ["Resource group", "resource-group", rows.filter((x) => x.kind === "RESOURCE_GROUP")],
+    vnetId: [
+        "Virtual network",
+        "virtual-network",
+        rows.filter((x) => x.kind === "VIRTUAL_NETWORK")
+    ],
+    subnetId: ["Subnet", "subnet", rows.filter((x) => x.kind === "SUBNET")],
+    databaseId: [
+        "Linked database",
+        "managed-mysql",
+        rows.filter((x) => ["MYSQL", "POSTGRESQL", "SQL_SERVER"].includes(x.kind))
+    ]
+};
+const fields = vm
+    ? [
+          { name: "groupId" },
+          { name: "vnetId" },
+          form.fields.find((f) => f.name === "subnetId"),
+          ...form.fields.filter((f) => f.name !== "subnetId")
+      ]
+    : form.fields;
+%>
+<p class="muted"><%= type.description %></p>
+<div class="two-column">
+    <section class="panel">
+        <h2>Configuration</h2>
+        <form
+            method="post"
+            action="/form-unavailable"
+            class="record-form"
+            data-path="<%= form.path %>"
+            data-method="POST"
+            data-fixed="<%= JSON.stringify(form.fixed || {}) %>"
+            data-return="<%= base %>/resources"
+            data-success="Resource created."
+        >
+            <% for (const f of fields) {
+                const lookup = lists[f.name]; %>
+                <div class="form-field">
+                    <label for="field-<%= f.name %>"><%= lookup ? lookup[0] : f.label %><%= f.optional ? ' (optional)' : '' %></label>
+                    <% if (lookup) { %>
+                        <select
+                            id="field-<%= f.name %>"
+                            name="<%= f.name %>"
+                            data-number
+                            <%= vm && ['groupId', 'vnetId'].includes(f.name) ? 'data-navigation' : '' %>
+                            <%= f.optional ? '' : 'required' %>
+                        >
+                            <option value=""><%= f.optional ? 'None' : 'Select ' + lookup[0].toLowerCase() %></option>
+                            <% for (const item of lookup[2]) { %>
+                                <option
+                                    value="<%= item.id %>"
+                                    data-group="<%= item.group_id %>"
+                                    data-network="<%= item.vnet_id || '' %>"
+                                ><%= item.name %></option>
+                            <% } %>
+                        </select>
+                        <p class="small muted" data-prerequisite="<%= f.name %>" hidden>
+                            <% if (f.optional) { %>
+                                No linked database is available. You can continue without one.
+                            <% } else { %>
+                                No matching
+                                <%= lookup[0].toLowerCase() %>
+                                available.
+                                <a href="<%= base %>/resources/create/<%= lookup[1] %>">Create one</a>.
+                            <% } %>
+                        </p>
+                    <% } else if (f.options || f.name==='region') { %>
+                        <select id="field-<%= f.name %>" name="<%= f.name %>" required>
+                            <option value="">Select <%= f.label.toLowerCase() %></option>
+                            <% for (const opt of f.options || regions) { %>
+                                <option><%= opt %></option>
+                            <% } %>
+                        </select>
+                    <% } else { const cidr=f.name==='cidrBlock', example=type.kind==='SUBNET'?'192.168.25.0/26':'192.168.25.0/24'; %>
+                        <input
+                            id="field-<%= f.name %>"
+                            name="<%= f.name %>"
+                            type="<%= f.type %>"
+                            required
+                            <%= f.type === 'number' ? 'min=1 step=1 max=2147483647' : 'maxlength=100' %>
+                            <% if (cidr) { %>
+                                placeholder="<%= example %>"
+                                aria-describedby="cidr-help"
+                            <% } %>
+                        >
+                        <% if (cidr) { %>
+                            <p id="cidr-help" class="small muted">Enter the first address of the network and its prefix length, for example <%= example %>.<%= type.kind === 'SUBNET' ? ' Choose a range inside the selected network.' : '' %></p>
+                        <% } %>
+                    <% } %>
+                </div>
+            <% } %>
+            <div class="form-actions">
+                <a class="button" href="<%= base %>/resources/create">Back to catalog</a>
+                <button class="primary" type="submit">Create <%= type.label.toLowerCase() %></button>
+            </div>
+            <p role="status" class="form-result"></p>
+        </form>
+    </section>
+    <aside class="panel">
+        <h2>Configuration review</h2>
+        <dl class="property-list" id="review"></dl>
+    </aside>
+</div>

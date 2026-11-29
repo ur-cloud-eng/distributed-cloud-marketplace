@@ -1,0 +1,62 @@
+<svg
+    xmlns="http://www.w3.org/2000/svg"
+    width="484"
+    height="420"
+    viewBox="0 0 484 420"
+    font-family="system-ui, sans-serif"
+>
+    <rect x="0.5" y="0.5" width="483" height="419" rx="17" fill="#0b1d39" stroke="#2a4567"/>
+    <text x="21" y="31" fill="#a1b8d8" font-size="11" font-weight="600">◈  INFRASTRUCTURE OVERVIEW</text>
+    <circle cx="382" cy="27" r="3.5" fill="#8ddcc1"/>
+    <text x="391" y="31" fill="#8ddcc1" font-size="11">Marketplace</text>
+    <g transform="translate(22 39)">
+        <svg
+            aria-label="Customer workspace connects through CortexOps marketplace to compute, storage, and network resources"
+            font-family="system-ui, sans-serif"
+            height="340"
+            role="img"
+            viewBox="0 0 440 340"
+            width="440"
+            xmlns="http://www.w3.org/2000/svg"
+        >
+            <defs>
+                <pattern height="18" id="dots" patternUnits="userSpaceOnUse" width="18">
+                    <circle cx="1" cy="1" fill="#2a4668" r=".8"></circle>
+                </pattern>
+            </defs>
+            <rect fill="url(#dots)" height="340" width="440"></rect>
+            <g fill="none" stroke="#5c8ac8" stroke-width="1.6">
+                <path d="M220 92V126M220 190V225H72V256M220 225V256M220 225H368V256"></path>
+                <path d="M48 158H145M295 158H392" stroke-dasharray="5 4"></path>
+            </g>
+            <rect fill="#174cb0" height="62" rx="9" stroke="#6095f5" width="138" x="151" y="30"></rect>
+            <text fill="white" font-size="12" font-weight="bold" text-anchor="middle" x="220" y="55">CUSTOMER</text>
+            <text fill="#c9dcff" font-size="12" text-anchor="middle" x="220" y="74">Workspace</text>
+            <rect fill="#14365e" height="64" rx="9" stroke="#6399e8" width="150" x="145" y="126"></rect>
+            <text fill="#b1ceff" font-size="11" text-anchor="middle" x="220" y="149">MARKETPLACE</text>
+            <text fill="white" font-size="17" font-weight="bold" text-anchor="middle" x="220" y="170">CortexOps</text>
+            <circle cx="35" cy="158" fill="#173b68" r="17" stroke="#6399e8"></circle>
+            <text fill="#a6cbff" font-size="17" text-anchor="middle" x="35" y="164">$</text>
+            <circle cx="405" cy="158" fill="#173b68" r="17" stroke="#6399e8"></circle>
+            <text fill="#a6cbff" font-size="17" text-anchor="middle" x="405" y="164">✓</text>
+            <rect fill="#132c4c" height="62" rx="8" stroke="#416895" width="116" x="14" y="256"></rect>
+            <rect fill="none" height="14" rx="3" stroke="#79b3ff" width="20" x="62" y="268"></rect>
+            <path d="M66 275h12" stroke="#79b3ff"></path>
+            <text fill="#dbe9ff" font-size="13" text-anchor="middle" x="72" y="303">Compute</text>
+            <rect fill="#132c4c" height="62" rx="8" stroke="#416895" width="116" x="162" y="256"></rect>
+            <rect fill="none" height="14" rx="3" stroke="#79b3ff" width="20" x="210" y="268"></rect>
+            <path d="M214 275h12" stroke="#79b3ff"></path>
+            <text fill="#dbe9ff" font-size="13" text-anchor="middle" x="220" y="303">Storage</text>
+            <rect fill="#132c4c" height="62" rx="8" stroke="#416895" width="116" x="310" y="256"></rect>
+            <rect fill="none" height="14" rx="3" stroke="#79b3ff" width="20" x="358" y="268"></rect>
+            <path d="M362 275h12" stroke="#79b3ff"></path>
+            <text fill="#dbe9ff" font-size="13" text-anchor="middle" x="368" y="303">Network</text>
+        </svg>
+    </g>
+    <path d="M22 380H462" stroke="#294461"/>
+    <g font-size="11" fill="#a1b8d8">
+        <text x="22" y="401">Resource allocation</text>
+        <text x="242" y="401" text-anchor="middle">Usage tracking</text>
+        <text x="462" y="401" text-anchor="end">Billing</text>
+    </g>
+</svg>

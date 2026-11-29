@@ -1,0 +1,82 @@
+<% if (key === 'overview') { %>
+    <div class="metrics">
+        <% for (const [label, value] of [
+            ['Resource groups', rows.filter((x) => x.kind === 'RESOURCE_GROUP').length],
+            ['Resources', rows.filter((x) => x.kind !== 'RESOURCE_GROUP').length],
+            [
+                'Running VMs',
+                rows.filter((x) => x.kind === 'VIRTUAL_MACHINE' && x.status === 'running').length
+            ]
+        ]) { %>
+            <div class="panel">
+                <span><%= label %></span>
+                <strong><%= value %></strong>
+            </div>
+        <% } %>
+    </div>
+    <h2 class="spaced">Your resources</h2>
+<% } %>
+<div class="filters" id="inventory-filters">
+    <input
+        type="search"
+        name="name"
+        aria-label="Search resource names"
+        placeholder="Search resource names"
+    >
+    <% for (const [field, label, options] of [
+        ['type', 'types', catalog.map((x) => x.label)],
+        ['group', 'groups', [...new Set(rows.map((x) => x.group))]],
+        ['status', 'states', [...new Set(rows.map((x) => x.status))]]
+    ]) { %>
+        <select name="<%= field %>" aria-label="Filter by <%= field %>">
+            <option value="">All <%= label %></option>
+            <% for (const value of options) { %>
+                <option><%= value %></option>
+            <% } %>
+        </select>
+    <% } %>
+    <a class="button" href="<%= currentPath %>">Refresh</a>
+</div>
+<% if (rows.length) { %>
+    <div class="table-frame">
+        <table>
+            <thead>
+                <tr>
+                    <th>Name</th>
+                    <th>Type</th>
+                    <th>Resource group</th>
+                    <th>Region</th>
+                    <th>Status</th>
+                </tr>
+            </thead>
+            <tbody>
+                <% for (const row of rows) { %>
+                    <tr
+                        data-resource
+                        data-name="<%= row.name %>"
+                        data-type="<%= row.type.label %>"
+                        data-group="<%= row.group %>"
+                        data-status="<%= row.status %>"
+                    >
+                        <td>
+                            <a href="<%= row.href %>"><%= row.name %></a>
+                        </td>
+                        <td><%= row.type.label %></td>
+                        <td><%= row.group %></td>
+                        <td><%= row.region %></td>
+                        <td>
+                            <span class="status"><%= row.status %></span>
+                        </td>
+                    </tr>
+                <% } %>
+            </tbody>
+        </table>
+    </div>
+    <p id="filter-empty" hidden>No resources match these filters.</p>
+<% } else { %>
+    <div class="empty-state panel">
+        <h3>Your workspace is empty</h3>
+        <p class="muted">Start with a resource group to organize your network, compute and storage.</p>
+        <a href="<%= base %>/resources/create/resource-group">Create a resource group</a>
+    </div>
+<% } %>

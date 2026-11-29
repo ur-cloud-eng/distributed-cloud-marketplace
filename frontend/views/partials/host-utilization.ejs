@@ -1,0 +1,20 @@
+<% for (const [key, unit] of [
+    ['cpu', 'vCPU'],
+    ['ram_gb', 'GB RAM'],
+    ['disk_gb', 'GB storage']
+]) {
+    const used = Number(host['used_' + key]),
+        total = Number(host['total_' + key]); %>
+    <div class="utilization">
+        <label>
+            <span><%= unit %></span>
+            <span><%= used %> / <%= total %> reserved</span>
+            <progress
+                aria-label="<%= unit %> reserved"
+                value="<%= used %>"
+                max="<%= Math.max(total, 1) %>"
+            ></progress>
+        </label>
+        <small><%= total - used %> remaining</small>
+    </div>
+<% } %>

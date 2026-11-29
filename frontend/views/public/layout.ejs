@@ -1,0 +1,28 @@
+<!DOCTYPE html>
+<html lang="en">
+    <head>
+        <meta charset="UTF-8">
+        <meta name="viewport" content="width=device-width, initial-scale=1.0">
+        <title>CortexOps | <%= title %></title>
+        <link rel="icon" href="/assets/images/cortexops-logo.svg" type="image/svg+xml">
+        <link rel="stylesheet" href="/assets/css/public-site.css">
+        <script src="/assets/js/public-site.js" defer></script>
+    </head>
+    <body>
+        <a class="skip" href="#main">Skip to content</a>
+        <%- include('header') %>
+        <main id="main" tabindex="-1">
+            <%
+            const views = {
+                "/": "home",
+                "/services": "services",
+                "/pricing": "pricing",
+                "/about": "about",
+                "/contact": "contact"
+            };
+            %>
+            <%- include(views[url]) %>
+        </main>
+        <%- include('footer') %>
+    </body>
+</html>
