@@ -1,6 +1,6 @@
 const { portalContext } = require("../middleware/portalSession");
 const { catalog, present } = require("./resources");
-const { hostFields, advisorForm } = require("./livePages");
+const { hostFields } = require("./livePages");
 const inventory = require("../../BLL/instances/inventoryService");
 const hosts = require("../../BLL/instances/hostService");
 const { regionOptions } = require("../../BLL/instances/capacityService");
@@ -34,7 +34,7 @@ const navigation = {
 
 async function customerPage(key, parts, id) {
     if (key === "advisor" && !parts.length)
-        return { view: "customer/advisor", title: "Architecture advisor", form: advisorForm };
+        return { view: "customer/advisor", title: "Architecture advisor" };
     if (!["overview", "resources"].includes(key)) return;
     if (key === "resources" && parts[0] === "create" && parts.length === 1)
         return { view: "customer/resource-catalog", title: "Create a resource", resourceTypes: catalog };

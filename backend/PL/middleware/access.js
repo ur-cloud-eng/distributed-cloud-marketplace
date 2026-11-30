@@ -1,7 +1,6 @@
 const { HttpError, positiveInteger } = require("../../utils/util");
 const { checkAuthorization } = require("../../BLL/auth/userService");
 
-// Developer 1 stores lowercase roles in sessions and MySQL.
 // Finance routes use capitalized roles, so normalize only for req.user.
 const ROLE_ALIASES = {
     customer: "Customer",

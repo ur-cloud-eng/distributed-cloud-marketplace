@@ -76,54 +76,6 @@ function showError(target, error) {
     target.classList.add("live-error");
     target.textContent = error.message;
 }
-function showPlan(output, plan) {
-    if (plan.status === "unrelated" || plan.status === "clarification") {
-        output.replaceChildren(el("p", plan.summary));
-        return;
-    }
-
-    if (plan.status !== "recommendation") {
-        throw new Error("Invalid AI advisor response.");
-    }
-
-    output.replaceChildren(el("h2", "Recommendation"), el("p", plan.summary));
-    const names = new Map(plan.resources.map((r) => [r.id, r.name]));
-    for (const resource of plan.resources) {
-        const card = el("article");
-        card.className = "panel spaced";
-        card.append(
-            el("h3", resource.name),
-            el("p", resource.type + " · " + resource.region),
-            el("p", resource.reason)
-        );
-        const specs = [
-            resource.hostingClass,
-            resource.vcpu && resource.vcpu + " vCPU",
-            resource.ramGb && resource.ramGb + " GB RAM",
-            (resource.diskGb || resource.sizeGb) &&
-                (resource.diskGb || resource.sizeGb) + " GB storage"
-        ].filter(Boolean);
-        if (specs.length) card.append(el("p", specs.join(" · ")));
-        if (resource.dependsOn.length)
-            card.append(
-                el("p", "Depends on " + resource.dependsOn.map((id) => names.get(id)).join(", "))
-            );
-        output.append(card);
-    }
-    output.append(
-        el("h3", "Capacity"),
-        el(
-            "p",
-            plan.capacityCheck.feasible
-                ? "Capacity is currently available for this plan."
-                : "Insufficient capacity for " + plan.capacityCheck.unavailable.join(", ") + "."
-        )
-    );
-    if (plan.warnings.length) {
-        output.append(el("h3", "Assumptions and warnings"));
-        for (const warning of plan.warnings) output.append(el("p", warning));
-    }
-}
 function navigateAfter(path, message) {
     // Only human-readable success feedback survives navigation.
     try {
@@ -198,10 +150,6 @@ for (const form of document.querySelectorAll(".live-form,.record-form")) {
             const result = await api(path, form.dataset.method || "POST", data);
             if (path === "/api/auth/login" || path === "/api/auth/login/2fa") {
                 location.assign(result.requires2FA ? "/two-factor" : "/portal");
-                return;
-            }
-            if (path.includes("/ai/")) {
-                showPlan(output, result);
                 return;
             }
             if (path.endsWith("/pricing/calculate")) {

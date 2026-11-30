@@ -1,5 +1,5 @@
 const { idParameter, cloudClass, response } = require("./common");
-// Integrated Developer 1 creation + Developer 2 simulated lifecycle.
+
 const id = idParameter;
 const errors = {
     400: response("Invalid input"),

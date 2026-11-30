@@ -116,7 +116,7 @@ function validateAdvisorResponse(proposal) {
     }
 
     if (!proposal ||
-        !["unrelated", "clarification"].includes(proposal.status) ||
+        !["unrelated", "clarification", "unsupported", "guidance"].includes(proposal.status) ||
         typeof proposal.summary !== "string" ||
         !proposal.summary.trim() ||
         proposal.summary.length > 4000 ||
