@@ -1,5 +1,5 @@
 const {regionKey} = require('../../utils/regions');
-const { findResourceGroup } = require("./recommendationValidator");
+const { CLOUD_CLASSES } = require("../../utils/constants");
 
 function positiveSize(value) {
     if (!Number.isSafeInteger(value) || value <= 0 || value > 2147483647) {
@@ -14,29 +14,21 @@ function resourceUsage(resource) {
     const cpu = storage ? 0 : positiveSize(resource.vcpu);
     const ram = storage ? 0 : positiveSize(resource.ramGb);
     const disk = positiveSize(storage || resource.type.startsWith("Managed ") ? resource.sizeGb : resource.diskGb);
-    if (!["Economy", "Business", "Critical"].includes(resource.hostingClass)) {
+    if (!CLOUD_CLASSES.includes(resource.hostingClass)) {
         throw new Error("Invalid hosting class.");
     }
     return { cpu, ram, disk };
 }
 
-// Dependencies are validated before placement. Each required parent leads back to a group.
+// The planner validates dependencies and normalizes each resource to its group region.
 function checkProposalCapacity(proposal, capacity) {
     const hosts = capacity.map(host => ({ ...host }));
-    const byId = new Map(proposal.resources.map(resource => [resource.id, resource]));
     const unavailable = [];
     for (const resource of proposal.resources) {
-        if (resource.type === "Resource Group") {
-            if (typeof resource.region !== "string" || !resource.region.trim() || resource.region.length > 50) {
-                throw new Error("Invalid resource group region.");
-            }
-            continue;
-        }
         const usage = resourceUsage(resource);
         if (!usage) continue;
         const { cpu, ram, disk } = usage;
-        const parent = findResourceGroup(resource, byId);
-        const host = hosts.find(h => regionKey(h.region) === regionKey(parent.region) && h.hosting_class === resource.hostingClass &&
+        const host = hosts.find(h => regionKey(h.region) === resource.region && h.hosting_class === resource.hostingClass &&
             h.free_cpu >= cpu && h.free_ram_gb >= ram && h.free_disk_gb >= disk);
         if (host) {
             host.free_cpu -= cpu;

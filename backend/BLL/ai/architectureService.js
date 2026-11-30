@@ -64,18 +64,11 @@ async function recommend(requirements, conversation = []) {
     try {
         validateAdvisorResponse(proposal);
 
-        if (proposal.status === "unrelated") {
-            return {
-                status: "unrelated",
-                summary: "I can only assist with cloud infrastructure and architecture recommendations. Please describe the project you want to host on CortexOps."
-            };
-        }
-
         if (proposal.status !== "recommendation") {
-            return {
-                status: proposal.status,
-                summary: proposal.summary
-            };
+            const summary = proposal.status === "unrelated"
+                ? "I can only assist with cloud infrastructure and architecture recommendations. Please describe the project you want to host on CortexOps."
+                : proposal.summary;
+            return { status: proposal.status, summary };
         }
         const byId = new Map(proposal.resources.map(resource => [resource.id, resource]));
         for (const resource of proposal.resources) {
@@ -85,8 +78,7 @@ async function recommend(requirements, conversation = []) {
             if (!usage?.cpu) delete resource.vcpu;
             if (!usage?.ram) delete resource.ramGb;
             if (!usage || !usage.cpu || resource.type.startsWith("Managed ")) delete resource.diskGb;
-            else delete resource.sizeGb;
-            if (!usage) delete resource.sizeGb;
+            if (!usage || Object.hasOwn(resource, "diskGb")) delete resource.sizeGb;
         }
         const originalCheck = checkProposalCapacity(proposal, capacity);
         const options = findRentalOptions(proposal, capacity);
@@ -100,17 +92,18 @@ async function recommend(requirements, conversation = []) {
         const counts = new Map();
         for (const { type } of resources) counts.set(type, (counts.get(type) || 0) + 1);
         const summary = "Plan resources: " + [...counts].map(([type, count]) => count + " × " + type).join(", ") + ".";
+        const requiresHosts = resources.some(resourceUsage);
         return {
             status: proposal.status,
             summary,
             resources,
-            warnings: resources.some(resourceUsage)
+            warnings: requiresHosts
                 ? ["Review the proposed sizes against your workload before renting."]
                 : [],
             pricing: await estimatePlan(resources, proposal.rentalDuration),
             capacityCheck: {
                 ...(selected?.capacityCheck || originalCheck),
-                requiresHosts: resources.some(resourceUsage),
+                requiresHosts,
                 hasEligibleHosts: capacity.length > 0
             },
             rentalOptions: options.map(({ region, hostingClass }) => ({ region, hostingClass }))

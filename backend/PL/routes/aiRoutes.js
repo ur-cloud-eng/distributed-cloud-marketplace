@@ -6,14 +6,16 @@ const { recommend } = require("../../BLL/ai/architectureService");
 
 const router = express.Router();
 const customer = [authenticate, requireRole("Customer")];
-const limit = rateLimit({
+const advisorLimit = (limit, error) => rateLimit({
     windowMs: 15 * 60 * 1000,
-    limit: 5,
+    limit,
     keyGenerator: req => String(req.user.id),
     standardHeaders: "draft-8",
     legacyHeaders: false,
-    message: { error: "Too many recommendations. Please try again later." }
+    message: { error }
 });
+const limit = advisorLimit(5, "Too many recommendations. Please try again later.");
+const chatLimit = advisorLimit(20, "Too many advisor messages. Please try again later.");
 
 router.post("/api/ai/architecture/recommend", customer, limit, handle(async (req, res) => {
     if (!req.is("application/json")) return res.status(415).json({ error: "JSON content is required." });
@@ -21,14 +23,6 @@ router.post("/api/ai/architecture/recommend", customer, limit, handle(async (req
 }, "Unable to recommend an architecture."));
 
 const activeChats = new Set();
-const chatLimit = rateLimit({
-    windowMs: 15 * 60 * 1000,
-    limit: 20,
-    keyGenerator: req => String(req.user.id),
-    standardHeaders: "draft-8",
-    legacyHeaders: false,
-    message: { error: "Too many advisor messages. Please try again later." }
-});
 
 router.get("/api/advisor/chat", customer, (req, res) => {
     res.set("Cache-Control", "no-store");

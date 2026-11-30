@@ -2,7 +2,7 @@ const {regionKey} = require('../../utils/regions');
 const db = require("../dbconn");
 
 async function getAvailableProviderCapacity() {
-  const sql = `
+  const [rows] = await db.execute(`
         SELECT
             c.region,
             c.hosting_class,
@@ -19,9 +19,7 @@ async function getAvailableProviderCapacity() {
         AND u.email_verified_at IS NOT NULL
         AND c.free_disk_gb > 0
         ORDER BY c.host_id
-    `;
-
-  const [rows] = await db.execute(sql);
+    `);
 
   return rows.map((row) => ({
     region: regionKey(row.region),
