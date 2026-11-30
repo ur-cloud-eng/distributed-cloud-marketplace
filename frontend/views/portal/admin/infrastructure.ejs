@@ -1,19 +1,40 @@
 <section>
-    <h2>Virtual machines</h2>
-    <%- include('../../partials/ledger-table', {
-        rows: machines,
-        columns: [
-            ['name', 'Name'],
-            ['email', 'Customer'],
-            ['group_name', 'Group'],
-            ['region', 'Region'],
-            ['hosting_class', 'Class'],
-            ['status', 'Status'],
-            ['vcpu', 'vCPU'],
-            ['ram_gb', 'RAM (GB)'],
-            ['disk_gb', 'Disk (GB)'],
-            ['hourly_price', 'Hourly estimate ($)']
-        ],
-        empty: 'No active virtual machine rentals.'
-    }) %>
+    <h2>Customer rentals</h2>
+    <% if (rentals.length) { %>
+        <div class="filters" id="inventory-filters">
+            <select name="type" aria-label="Filter by resource type">
+                <option value="">All types</option>
+                <% for (const type of [...new Set(rentals.map(row => row.type))].sort()) { %>
+                    <option value="<%= type %>"><%= type %></option>
+                <% } %>
+            </select>
+        </div>
+        <div class="table-frame">
+            <table>
+                <thead>
+                    <tr>
+                        <% for (const label of ['Name', 'Type', 'Customer', 'Resource group', 'Region', 'Hosting class', 'Status']) { %>
+                            <th scope="col"><%= label %></th>
+                        <% } %>
+                    </tr>
+                </thead>
+                <tbody>
+                    <% for (const row of rentals) { %>
+                        <tr data-resource data-type="<%= row.type %>">
+                            <td><%= row.name %></td>
+                            <td><%= row.type %></td>
+                            <td><%= row.email %></td>
+                            <td><%= row.group_name %></td>
+                            <td><%= row.region %></td>
+                            <td><%= row.hosting_class || '—' %></td>
+                            <td><span class="status"><%= row.status %></span></td>
+                        </tr>
+                    <% } %>
+                </tbody>
+            </table>
+        </div>
+        <p id="filter-empty" hidden>No rentals match this type.</p>
+    <% } else { %>
+        <p class="panel muted">No active customer rentals.</p>
+    <% } %>
 </section>

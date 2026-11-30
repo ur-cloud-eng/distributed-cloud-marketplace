@@ -10,11 +10,11 @@ try {
 }
 const filters = document.querySelector("#inventory-filters");
 filters?.addEventListener("input", () => {
-    const query = filters.querySelector("[name=name]").value.trim().toLowerCase();
+    const query = filters.querySelector("[name=name]")?.value.trim().toLowerCase() || "";
     let count = 0;
     for (const row of document.querySelectorAll("[data-resource]")) {
         row.hidden =
-            !row.dataset.name.toLowerCase().includes(query) ||
+            (query && !row.dataset.name.toLowerCase().includes(query)) ||
             [...filters.querySelectorAll("select")].some(
                 (f) => f.value && f.value !== row.dataset[f.name]
             );

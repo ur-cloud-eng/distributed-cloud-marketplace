@@ -3,6 +3,7 @@ const payments = require("../../BLL/finance/paymentService");
 const pricing = require("../../BLL/finance/pricingService");
 const earnings = require("../../BLL/finance/providerFinanceService");
 const admin = require("../../BLL/finance/dashboardService");
+const { catalog } = require("./resources");
 const { estimateForm, pricingForm } = require("./livePages");
 
 module.exports = async function financePage(role, key, parts, id) {
@@ -50,6 +51,9 @@ module.exports = async function financePage(role, key, parts, id) {
             rates: await pricing.listPrices(),
             form: pricingForm
         };
-    if (key === "infrastructure")
-        return { view: "admin/infrastructure", title: "Infrastructure", machines: await admin.machines() };
+    if (key === "infrastructure") {
+        const labels = new Map(catalog.map(({ kind, label }) => [kind, label]));
+        const rentals = (await admin.listRentals()).map(row => ({ ...row, type: labels.get(row.kind) || row.kind }));
+        return { view: "admin/infrastructure", title: "Infrastructure", rentals };
+    }
 };
