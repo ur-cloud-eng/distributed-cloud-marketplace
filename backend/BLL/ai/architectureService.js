@@ -60,14 +60,9 @@ async function recommend(requirements, conversation = []) {
         };
     }
     const capacity = await getAvailableProviderCapacity();
-    let proposal = await askGroq(requirements.trim(), capacity, conversation);
+    const proposal = await askGroq(requirements.trim(), capacity, conversation);
     try {
-        try {
-            validateAdvisorResponse(proposal);
-        } catch {
-            proposal = await askGroq(requirements.trim(), capacity, conversation);
-            validateAdvisorResponse(proposal);
-        }
+        validateAdvisorResponse(proposal);
 
         if (proposal.status !== "recommendation") {
             const summary = proposal.status === "unrelated"
@@ -90,7 +85,9 @@ async function recommend(requirements, conversation = []) {
         const selected = originalCheck.feasible ? undefined : options[0];
         const resources = (selected?.resources || proposal.resources).map(resource => ({
             ...resource,
-            reason: resource.reason
+            reason: resource.dependsOn.length
+                ? `Depends on ${resource.dependsOn.map(id => byId.get(id).name).join(", ")}.`
+                : "Organizes the resources in this group."
         }));
         const counts = new Map();
         for (const { type } of resources) counts.set(type, (counts.get(type) || 0) + 1);

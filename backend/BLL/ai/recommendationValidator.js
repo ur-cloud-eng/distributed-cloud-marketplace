@@ -140,4 +140,4 @@ function findResourceGroup(resource, byId) {
     return parent;
 }
 
-module.exports = { validateRecommendation, validateAdvisorResponse, dependencyRules, findResourceGroup };
+module.exports = { validateAdvisorResponse, dependencyRules, findResourceGroup };

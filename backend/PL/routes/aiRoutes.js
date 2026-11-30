@@ -49,7 +49,10 @@ router.post("/api/advisor/chat", customer, chatLimit, handle(async (req, res) =>
         const conversation = history.slice(-5).map(({ prompt, reply, plan }) => ({
             prompt,
             reply: reply.slice(0, 1000),
-            ...(plan ? { resources: plan.resources, rentalDuration: plan.pricing?.assumedDuration === false ? plan.pricing.duration : undefined } : {})
+            ...(plan ? {
+                resources: plan.resources,
+                rentalDuration: plan.pricing?.assumedDuration === false ? plan.pricing.duration : undefined
+            } : {})
         }));
         const plan = await recommend(message, conversation);
         const turn = { prompt: message, reply: plan.summary };
