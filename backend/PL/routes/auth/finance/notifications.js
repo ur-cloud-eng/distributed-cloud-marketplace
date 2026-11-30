@@ -1,8 +1,8 @@
-const { handle } = require("../../middleware/access");
+const { handle } = require("../../../middleware/access");
 const express = require("express");
-const { positiveInteger } = require("../../../utils/util");
-const { bad, notFound } = require("../../../utils/helpers");
-const notifications = require("../../../BLL/finance/notificationService");
+const { positiveInteger } = require("../../../../utils/util");
+const { bad, notFound } = require("../../../../utils/helpers");
+const notifications = require("../../../../BLL/finance/notificationService");
 
 const router = express.Router();
 // Notification access is always limited to the signed-in user's inbox.

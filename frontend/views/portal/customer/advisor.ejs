@@ -1,11 +1,12 @@
-<div class="two-column">
-    <section class="panel">
-        <h2>Describe your workload</h2>
-        <p class="muted">Include expected traffic, storage, preferred region and budget.</p>
-        <%- include('../../partials/api-form', { form }) %>
-    </section>
-    <aside class="panel">
-        <h2>About the recommendation</h2>
-        <p>Recommendations use currently available simulated capacity. Availability can change before you create resources. Budget estimates require current rates and expected usage.</p>
-    </aside>
-</div>
+<section class="panel">
+    <h2>Advisor chat</h2>
+    <div id="advisor-conversation" role="log" aria-label="Conversation"></div>
+    <form id="advisor-chat" method="post" action="/form-unavailable">
+        <div class="live-fields">
+            <textarea id="advisor-message" aria-label="Your message" rows="2" placeholder="Describe what you want to host…" maxlength="4000" required></textarea>
+        </div>
+        <button class="primary" type="submit" disabled>Send</button>
+        <p class="form-result" role="status"></p>
+    </form>
+</section>
+<script src="/assets/js/advisor-chat.js" defer></script>

@@ -118,9 +118,6 @@ const hostFields = [
     n("totalRamGb", "RAM (GB)"),
     n("totalDiskGb", "Disk (GB)")
 ];
-const advisorForm = form("Recommend an architecture", "/api/ai/architecture/recommend", [
-    field("requirements", "Project requirements", "textarea")
-]);
 const estimateForm = form("Estimate monthly price", "/api/pricing/calculate", [
     s("cloud_class", "Hosting class", classes),
     n("cpu_cores", "CPU cores"),
@@ -133,4 +130,4 @@ const pricingForm = form("Create pricing rule", "/api/pricing", [
     s("cloud_class", "Class", classes),
     n("unit_price", "Unit price (USD)")
 ]);
-module.exports = { auth, resourceTypes, resourceForms, hostFields, advisorForm, estimateForm, pricingForm };
+module.exports = { auth, resourceTypes, resourceForms, hostFields, estimateForm, pricingForm };

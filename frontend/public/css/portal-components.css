@@ -1160,3 +1160,61 @@ html:has(dialog[open]) {
         margin-top: 16px;
     }
 }
+
+/* Customer advisor conversation */
+.advisor-turn {
+    display: grid;
+    gap: 14px;
+    margin-block: 18px;
+    overflow-wrap: anywhere;
+}
+
+.advisor-turn small {
+    display: block;
+    margin-bottom: 4px;
+    color: var(--secondary);
+    font-weight: 600;
+}
+
+.advisor-question {
+    justify-self: end;
+    max-width: min(85%, 62ch);
+    padding: 8px 14px;
+    border-radius: 10px;
+    background: var(--surface);
+}
+
+.advisor-question p {
+    white-space: pre-wrap;
+}
+
+.advisor-answer {
+    max-width: 70ch;
+    line-height: 1.55;
+}
+
+.advisor-answer > p + p,
+.advisor-answer > ol,
+.advisor-answer > ul,
+.advisor-answer > ol + p,
+.advisor-answer > ul + p {
+    margin-top: 8px;
+}
+
+.advisor-answer ol,
+.advisor-answer ul {
+    margin-bottom: 0;
+    padding-inline-start: 24px;
+}
+
+.advisor-answer li + li {
+    margin-top: 5px;
+}
+
+#advisor-chat {
+    margin-top: 16px;
+}
+
+#advisor-chat .live-fields {
+    margin-bottom: 8px;
+}

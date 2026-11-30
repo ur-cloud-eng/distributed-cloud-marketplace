@@ -1,9 +1,9 @@
-const { handle } = require("../../middleware/access");
+const { handle } = require("../../../middleware/access");
 const express = require("express");
-const { optionalId } = require("../../../utils/helpers");
-const payment = require("../../../BLL/finance/paymentService");
-const earnings = require("../../../BLL/finance/providerFinanceService");
-const dashboard = require("../../../BLL/finance/dashboardService");
+const { optionalId } = require("../../../../utils/helpers");
+const payment = require("../../../../BLL/finance/paymentService");
+const earnings = require("../../../../BLL/finance/providerFinanceService");
+const dashboard = require("../../../../BLL/finance/dashboardService");
 
 const router = express.Router();
 
