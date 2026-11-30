@@ -3,23 +3,23 @@ require("dotenv").config({ path: require("path").join(__dirname, ".env") });
 const express = require("express");
 const session = require("express-session");
 const swaggerUi = require("swagger-ui-express");
-const swaggerSpec = require("./backend/swagger");
+const swaggerSpec = require("./swagger");
 
-const authRoutes = require("./backend/PL/routes/auth/authRoutes");
+const authRoutes = require("./PL/routes/auth/authRoutes");
 
-const pricingRoutes = require("./backend/PL/routes/finance/pricing");
-const billingRoutes = require("./backend/PL/routes/finance/billing");
-const financeRoutes = require("./backend/PL/routes/finance/finance");
-const customerRoutes = require("./backend/PL/routes/finance/customer");
-const notificationRoutes = require("./backend/PL/routes/finance/notifications");
-const providerRoutes = require("./backend/PL/routes/finance/provider");
-const adminRoutes = require("./backend/PL/routes/finance/admin");
-const instanceRoutes = require("./backend/PL/routes/instances/instancesRoutes");
+const pricingRoutes = require("./PL/routes/finance/pricing");
+const billingRoutes = require("./PL/routes/finance/billing");
+const financeRoutes = require("./PL/routes/finance/finance");
+const customerRoutes = require("./PL/routes/finance/customer");
+const notificationRoutes = require("./PL/routes/finance/notifications");
+const providerRoutes = require("./PL/routes/finance/provider");
+const adminRoutes = require("./PL/routes/finance/admin");
+const instanceRoutes = require("./PL/routes/instances/instancesRoutes");
 
-const { authenticate, requireRole } = require("./backend/PL/middleware/access");
+const { authenticate, requireRole } = require("./PL/middleware/access");
 
 const app = express();
-const portalSession = require('./backend/PL/middleware/portalSession');
+const portalSession = require('./PL/middleware/portalSession');
 const port = Number(process.env.PORT) || 3000;
 
 if (!process.env.SESSION_SECRET || process.env.SESSION_SECRET.length < 32) {
@@ -54,7 +54,7 @@ app.use(
     })
 );
 
-require("./backend/PL/pages/liveRoutes")(app);
+require("./PL/pages/liveRoutes")(app);
 
 app.get("/api/health", (req, res) => {
     res.json({ status: "OK", message: "API is running" });
@@ -72,10 +72,10 @@ app.use("/api", (req, res, next) => {
 
 // login, 2FA challenge, current user, logout, and email verification.
 app.use("/api/auth", authRoutes);
-app.use(require("./backend/PL/routes/aiRoutes"));
+app.use(require("./PL/routes/aiRoutes"));
 
 // finance API routes.
-app.use("/api/public/pricing", require("./backend/PL/routes/finance/publicPricing"));
+app.use("/api/public/pricing", require("./PL/routes/finance/publicPricing"));
 app.use("/api/pricing", authenticate, pricingRoutes);
 app.use("/api/billing", authenticate, requireRole("Admin"), billingRoutes);
 app.use("/api/finance", authenticate, requireRole("Admin"), financeRoutes);
@@ -84,41 +84,42 @@ app.use("/api/customers/me", authenticate, requireRole("Customer"), customerRout
 app.use("/api/providers/me", authenticate, requireRole("Provider"), providerRoutes);
 app.use("/api/notifications", authenticate, notificationRoutes);
 app.use("/api/instances", instanceRoutes());
-app.use("/api/hosts", require("./backend/PL/routes/instances/hostRoutes"));
+app.use("/api/hosts", require("./PL/routes/instances/hostRoutes"));
 app.use(
     "/api/resource-groups/:groupId/virtual-networks/:vnetId/subnets",
-    require("./backend/PL/routes/instances/subnetRoutes")
+    require("./PL/routes/instances/subnetRoutes")
 );
 app.use(
     "/api/resource-groups/:groupId/virtual-networks",
-    require("./backend/PL/routes/instances/virtualNetworkRoutes")
+    require("./PL/routes/instances/virtualNetworkRoutes")
 );
 app.use(
     "/api/resource-groups/:groupId/storage/:type",
-    require("./backend/PL/routes/instances/storageRoutes")
+    require("./PL/routes/instances/storageRoutes")
 );
 app.use(
     "/api/resource-groups/:groupId/databases",
-    require("./backend/PL/routes/instances/databaseRoutes")
+    require("./PL/routes/instances/databaseRoutes")
 );
 app.use(
     "/api/resource-groups/:groupId/load-balancers",
-    require("./backend/PL/routes/instances/loadBalancerRoutes")
+    require("./PL/routes/instances/loadBalancerRoutes")
 );
 app.use(
     "/api/resource-groups/:groupId/web-apps",
-    require("./backend/PL/routes/instances/webAppRoutes")
+    require("./PL/routes/instances/webAppRoutes")
 );
-app.use("/api/resource-groups", require("./backend/PL/routes/instances/resourceGroupRoutes"));
+app.use("/api/resource-groups", require("./PL/routes/instances/resourceGroupRoutes"));
 
 app.use("/api", (req, res) => {
     res.status(404).json({ error: "API route not found." });
 });
 
 app.use((req, res) => {
-    res.status(404).render("browser-error", {
-        title: "Page not found", message: "This page is unavailable."
-    });
+    res.status(404).type("html").send(
+        '<!doctype html><html lang="en"><meta charset="utf-8"><title>Page not found</title>' +
+        '<main><h1>Page not found</h1><p>This page is unavailable.</p><a href="/">Return home</a></main></html>'
+    );
 });
 
 app.use((error, req, res, next) => {

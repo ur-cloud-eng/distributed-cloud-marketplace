@@ -2,10 +2,9 @@ const path = require("path");
 const express = require("express");
 const pages = require("./livePages");
 module.exports = function (app) {
-    const frontend = path.resolve(__dirname, "../../../frontend");
-    app.set("views", path.join(frontend, "views"));
+    app.set("views", path.join(__dirname, "..", "views"));
     app.set("view engine", "ejs");
-    app.use("/assets", express.static(path.join(frontend, "public")));
+    app.use("/assets", express.static(path.join(__dirname, "..", "public")));
     for (const [url, title] of Object.entries({
         "/": "Cloud resources, made accessible",
         "/about": "About CortexOps",
