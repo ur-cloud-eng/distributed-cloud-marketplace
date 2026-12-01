@@ -32,7 +32,7 @@ const spec = {
         title: "Cloud Marketplace API",
         version: "1.0.0",
         description:
-            "Marketplace APIs secured with session authentication. Admin bills actual resource usage through /api/billing/usage-invoices. No real money is transferred."
+            "Marketplace APIs secured with session authentication. Admin bills actual resource usage through /api/billing/usage-invoices."
     },
     servers: [
         {

@@ -1,5 +1,5 @@
 const { response } = require("./common");
-// Real authentication endpoints: browser automatically handles the HTTP-only session cookie.
+// browser automatically handles the HTTP-only session cookie.
 const loginBody = {
     required: true,
     content: {
@@ -193,7 +193,7 @@ module.exports = {
             security: [],
             requestBody: loginBody,
             description:
-                "Creates a cookie-based Express session. Swagger in this same browser sends the cookie automatically on subsequent requests. Test accounts must first be seeded locally.",
+                "Creates a cookie-based Express session. Swagger in this same browser sends the cookie automatically on subsequent requests. Customers and providers can register and verify their email before signing in.",
             responses: {
                 200: response("Logged in; session cookie saved by browser"),
                 202: response("2FA required; continue with /api/auth/login/2fa"),

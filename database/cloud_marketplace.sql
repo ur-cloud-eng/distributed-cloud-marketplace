@@ -805,8 +805,7 @@ DELIMITER ;
 
 -- -------------------- INITIAL APP CONFIGURATION ----------------------------
 -- 12 configurable starter prices for the simulated marketplace.
--- These are EXAMPLE tariff values; review/replace before real deployment.
--- Avoid overwriting prices when adding existing database records.
+
 
 INSERT INTO pricing_rules (resource_type,cloud_class,unit_price)
 VALUES

@@ -44,7 +44,7 @@ Use positive whole numbers for all sizes. Give the smallest reasonable plan even
 Every resource must include its Resource Group region.
 Do not recommend more than 50 resources.
 Do not promise unsupported features such as automated backups.
-CortexOps is a simulation. Do not imply that real infrastructure is deployed.`;
+CortexOps is a simulation.`;
 
 const text = { type: "string" };
 const size = { type: "integer" };

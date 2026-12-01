@@ -109,7 +109,7 @@ async function createPayment({ invoiceId, customerId }) {
             );
 
         return {
-            message: "Simulated payment successful; no real money was charged.",
+            message: "Simulated payment successful;",
             payment_id: insertId,
             payment_reference: reference,
             invoice_id: invoiceId,
